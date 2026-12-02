@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import {
   EndAction,
+  Instant,
   OntimeEntry,
   PlayableEvent,
   Playback,
@@ -16,10 +17,11 @@ import * as httpClient from '../../../api-data/automation/clients/http.client.js
 import { makeRundown } from '../../../api-data/rundown/__mocks__/rundown.mocks.js';
 import { rundownCache } from '../../../api-data/rundown/rundown.dao.js';
 import { getFileToRead, initPersistence } from '../../../classes/data-provider/DataProvider.js';
+import * as timeCore from '../../../lib/time-core/timeCore.js';
 import { makeNewProject } from '../../../models/dataModel.js';
 import { timerConfig } from '../../../setup/config.js';
 import { eventStore } from '../../../stores/EventStore.js';
-import { clearState, getState } from '../../../stores/runtimeState.js';
+import { clearState, getState, update } from '../../../stores/runtimeState.js';
 import { restoreService } from '../../restore-service/restore.service.js';
 import { runtimeService } from '../runtime.service.js';
 
@@ -27,13 +29,16 @@ const hour = MILLIS_PER_HOUR;
 const minute = MILLIS_PER_MINUTE;
 const midnight = new Date(2026, 0, 1).getTime();
 
+/** the tick the ticking timer runs, called directly to give it an instant other than the clock */
+type TimerUpdate = { checkTimerUpdate: (typeof runtimeService)['checkTimerUpdate'] };
+
 function event(id: string, timeStart: number, timeEnd: number, patch?: Partial<PlayableEvent>): PlayableEvent {
   return createEvent({ id, timeStart, timeEnd, ...patch }) as PlayableEvent;
 }
 
 function prepare(entries: OntimeEntry[], clock: number) {
   vi.setSystemTime(midnight + clock);
-  clearState();
+  clearState(timeCore.now());
   rundownCache.init(
     makeRundown({
       entries: Object.fromEntries(entries.map((entry) => [entry.id, entry])),
@@ -86,7 +91,7 @@ beforeEach(async () => {
 afterEach(async () => {
   runtimeService.shutdown();
   await flushLifecycle();
-  clearState();
+  clearState(timeCore.now());
   await getFileToRead();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -166,6 +171,21 @@ describe('roll lifecycle', () => {
       TimerLifeCycle.onLoad,
       TimerLifeCycle.onStart,
     ]);
+  });
+
+  test('a roll transition on a tick measures from the tick, even when it runs late', async () => {
+    prepare([event('now', hour, 2 * hour), event('next', 2 * hour + minute, 3 * hour)], 2 * hour - 100);
+    runtimeService.roll();
+
+    const tick = (midnight + 2 * hour) as Instant;
+    vi.setSystemTime(tick + 7);
+    (runtimeService as unknown as TimerUpdate).checkTimerUpdate(update(tick), tick);
+
+    expect(getState()).toMatchObject({
+      eventNow: { id: 'next' },
+      clock: 2 * hour,
+      timer: { phase: TimerPhase.Pending, secondaryTimer: minute },
+    });
   });
 
   test.each([
