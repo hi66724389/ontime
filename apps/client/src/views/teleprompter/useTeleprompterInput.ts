@@ -2,10 +2,13 @@ import { useEffect, useRef } from 'react';
 
 import { resolveTeleprompterKey, type TeleprompterViewCommand } from './teleprompter.keymap';
 import { createScrollBatcher, linesPerScreen, wheelToLines } from './teleprompter.utils';
+import type { TeleprompterDragInput } from './useTeleprompterScroll';
 
 interface UseTeleprompterInputArgs {
   screen: HTMLElement | null;
   onCommand?: (command: TeleprompterViewCommand) => void;
+  /** a finger dragging the script, every move rather than grouped like the scroll commands */
+  drag?: TeleprompterDragInput;
   rowHeight: number;
   wheel: boolean;
 }
@@ -81,6 +84,8 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
       // the controls over the script keep their taps
       if (!(event.target instanceof Element) || !event.target.closest('.teleprompter__scroller')) return;
       drag = { pointerId: event.pointerId, y: event.clientY };
+      // the screen still hears the finger lift when the row it touched is replaced
+      screen?.setPointerCapture(event.pointerId);
     }
     function handlePointerMove(event: PointerEvent) {
       const { rowHeight } = latest.current;
@@ -89,10 +94,18 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
       const isFlippedV = screen?.closest('.teleprompter--flip-v') !== null;
       const lines = ((drag.y - event.clientY) / rowHeight) * (isFlippedV ? -1 : 1);
       drag.y = event.clientY;
-      if (lines !== 0) batcher.add(lines);
+      if (lines === 0) return;
+      latest.current.drag?.by(lines);
+      batcher.add(lines);
     }
     function handlePointerUp(event: PointerEvent) {
-      if (event.pointerId === drag?.pointerId) drag = null;
+      if (event.pointerId === drag?.pointerId) endDrag();
+    }
+    function endDrag() {
+      drag = null;
+      // the last move is sent before the drag ends, so the screen shows it until the server answers
+      batcher.flush();
+      latest.current.drag?.end();
     }
 
     screen.addEventListener('wheel', handleWheel, { passive: true });
@@ -100,12 +113,14 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
     screen.addEventListener('pointermove', handlePointerMove);
     screen.addEventListener('pointerup', handlePointerUp);
     screen.addEventListener('pointercancel', handlePointerUp);
+    screen.addEventListener('lostpointercapture', handlePointerUp);
     return () => {
       screen.removeEventListener('wheel', handleWheel);
       screen.removeEventListener('pointerdown', handlePointerDown);
       screen.removeEventListener('pointermove', handlePointerMove);
       screen.removeEventListener('pointerup', handlePointerUp);
       screen.removeEventListener('pointercancel', handlePointerUp);
+      screen.removeEventListener('lostpointercapture', handlePointerUp);
       batcher.dispose();
     };
   }, [screen, hasCommands, wheel]);
