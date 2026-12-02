@@ -60,7 +60,8 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [hasCommands]);
 
-  // sends the mouse wheel, and scroll controllers which act as one, as grouped scroll commands
+  // sends the mouse wheel, scroll controllers which act as one, and a finger or pen dragging the script,
+  // as grouped scroll commands
   useEffect(() => {
     if (!screen || !hasCommands || !wheel) return;
 
@@ -73,9 +74,38 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
       if (lines !== 0) batcher.add(lines);
     }
 
+    // a mouse uses its wheel, so a click never becomes a drag
+    let drag: { pointerId: number; y: number } | null = null;
+    function handlePointerDown(event: PointerEvent) {
+      if (event.pointerType === 'mouse' || !event.isPrimary || isDialogOpen()) return;
+      // the controls over the script keep their taps
+      if (!(event.target instanceof Element) || !event.target.closest('.teleprompter__scroller')) return;
+      drag = { pointerId: event.pointerId, y: event.clientY };
+    }
+    function handlePointerMove(event: PointerEvent) {
+      const { rowHeight } = latest.current;
+      if (event.pointerId !== drag?.pointerId || rowHeight <= 0) return;
+      // the script follows the finger, also on a screen flipped upside down
+      const isFlippedV = screen?.closest('.teleprompter--flip-v') !== null;
+      const lines = ((drag.y - event.clientY) / rowHeight) * (isFlippedV ? -1 : 1);
+      drag.y = event.clientY;
+      if (lines !== 0) batcher.add(lines);
+    }
+    function handlePointerUp(event: PointerEvent) {
+      if (event.pointerId === drag?.pointerId) drag = null;
+    }
+
     screen.addEventListener('wheel', handleWheel, { passive: true });
+    screen.addEventListener('pointerdown', handlePointerDown);
+    screen.addEventListener('pointermove', handlePointerMove);
+    screen.addEventListener('pointerup', handlePointerUp);
+    screen.addEventListener('pointercancel', handlePointerUp);
     return () => {
       screen.removeEventListener('wheel', handleWheel);
+      screen.removeEventListener('pointerdown', handlePointerDown);
+      screen.removeEventListener('pointermove', handlePointerMove);
+      screen.removeEventListener('pointerup', handlePointerUp);
+      screen.removeEventListener('pointercancel', handlePointerUp);
       batcher.dispose();
     };
   }, [screen, hasCommands, wheel]);

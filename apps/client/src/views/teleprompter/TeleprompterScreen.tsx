@@ -100,7 +100,11 @@ export default function TeleprompterScreen({
       ref={setScreen}
     >
       <div
-        className={cx(['teleprompter__scroller', onUserScroll && 'teleprompter__scroller--by-hand'])}
+        className={cx([
+          'teleprompter__scroller',
+          onUserScroll && 'teleprompter__scroller--by-hand',
+          onCommand && !onUserScroll && 'teleprompter__scroller--draggable',
+        ])}
         data-testid='teleprompter-scroller'
         ref={setScroller}
       >
