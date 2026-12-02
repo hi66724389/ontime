@@ -65,7 +65,7 @@ export default function TeleprompterScreen({
         if (anchor) onUserScroll(anchor);
       }
     : undefined;
-  const { showSentScroll, drag } = useTeleprompterScroll({
+  const { showSentScroll, hold } = useTeleprompterScroll({
     scroller,
     content,
     sync,
@@ -85,7 +85,7 @@ export default function TeleprompterScreen({
           onCommand(command);
         }
       : onCommand;
-  useTeleprompterInput({ screen, onCommand: handleCommand, drag, rowHeight, wheel: !onUserScroll });
+  useTeleprompterInput({ screen, onCommand: handleCommand, hold, rowHeight, wheel: !onUserScroll });
 
   const screenStyles = {
     '--tp-font-size': `${fontSize}px`,

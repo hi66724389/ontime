@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 
 import { resolveTeleprompterKey, type TeleprompterViewCommand } from './teleprompter.keymap';
 import { createScrollBatcher, linesPerScreen, wheelToLines } from './teleprompter.utils';
-import type { TeleprompterDragInput } from './useTeleprompterScroll';
+import type { TeleprompterHoldInput } from './useTeleprompterScroll';
 
 interface UseTeleprompterInputArgs {
   screen: HTMLElement | null;
   onCommand?: (command: TeleprompterViewCommand) => void;
-  /** a finger dragging the script, every move rather than grouped like the scroll commands */
-  drag?: TeleprompterDragInput;
+  /** the wheel and a finger dragging the script, every move rather than grouped like the scroll commands */
+  hold?: TeleprompterHoldInput;
   rowHeight: number;
   wheel: boolean;
 }
@@ -74,7 +74,9 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
       if (isDialogOpen()) return;
       const screenLines = linesPerScreen(window.innerHeight, rowHeight);
       const lines = wheelToLines(event.deltaY, event.deltaMode, rowHeight, screenLines);
-      if (lines !== 0) batcher.add(lines);
+      if (lines === 0) return;
+      latest.current.hold?.wheel(lines);
+      batcher.add(lines);
     }
 
     // a mouse uses its wheel, so a click never becomes a drag
@@ -95,7 +97,7 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
       const lines = ((drag.y - event.clientY) / rowHeight) * (isFlippedV ? -1 : 1);
       drag.y = event.clientY;
       if (lines === 0) return;
-      latest.current.drag?.by(lines);
+      latest.current.hold?.drag(lines);
       batcher.add(lines);
     }
     function handlePointerUp(event: PointerEvent) {
@@ -105,7 +107,7 @@ export function useTeleprompterInput(args: UseTeleprompterInputArgs) {
       drag = null;
       // the last move is sent before the drag ends, so the screen shows it until the server answers
       batcher.flush();
-      latest.current.drag?.end();
+      latest.current.hold?.lift();
     }
 
     screen.addEventListener('wheel', handleWheel, { passive: true });

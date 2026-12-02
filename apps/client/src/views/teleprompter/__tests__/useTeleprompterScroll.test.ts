@@ -132,9 +132,9 @@ describe('useTeleprompterScroll()', () => {
     await render(pausedAt(2), false);
     await frames(1);
     // the input groups the drag, so one scroll is sent and the next waits
-    scroll.drag.by(1);
+    scroll.hold.drag(1);
     scroll.showSentScroll(1);
-    scroll.drag.by(1);
+    scroll.hold.drag(1);
     await frames(1);
     expect(contentOffset()).toBe('translate3d(0, -40px, 0)');
 
@@ -145,7 +145,7 @@ describe('useTeleprompterScroll()', () => {
 
     // the finger lifts, which sends the second scroll
     scroll.showSentScroll(1);
-    scroll.drag.end();
+    scroll.hold.lift();
     await frames(30);
     expect(contentOffset()).toBe('translate3d(0, -40px, 0)');
 
@@ -153,6 +153,45 @@ describe('useTeleprompterScroll()', () => {
     await render(pausedAt(6), false);
     await frames(30);
     expect(contentOffset()).toBe('translate3d(0, -60px, 0)');
+  });
+
+  it('follows a trackpad on a controller exactly, ignoring the server until the wheel rests', async () => {
+    await render(pausedAt(2), false);
+    await frames(1);
+    scroll.hold.wheel(0.25);
+    scroll.showSentScroll(0.25);
+    await frames(1);
+    expect(contentOffset()).toBe('translate3d(0, -22.5px, 0)');
+
+    // the answer to the first scroll, without the one still grouped, does not pull the rows back
+    scroll.hold.wheel(0.25);
+    await render(pausedAt(2.25), false);
+    await frames(1);
+    expect(contentOffset()).toBe('translate3d(0, -25px, 0)');
+
+    // the wheel rests once the grouped scroll is sent, and the rows follow the server again
+    scroll.showSentScroll(0.25);
+    await frames(10);
+    expect(contentOffset()).toBe('translate3d(0, -25px, 0)');
+    await render(pausedAt(5), false);
+    await frames(60);
+    expect(contentOffset()).toBe('translate3d(0, -50px, 0)');
+  });
+
+  it('glides a controller between wheel notches, each carrying on from where the last was heading', async () => {
+    await render(pausedAt(2), false);
+    await frames(1);
+    scroll.hold.wheel(2);
+    scroll.showSentScroll(2);
+    await frames(1);
+    expect(contentOffset()).not.toBe('translate3d(0, -40px, 0)');
+
+    // the next notch arrives after the last rested, while the rows still glide towards it
+    await frames(10);
+    scroll.hold.wheel(0.25);
+    scroll.showSentScroll(0.25);
+    await frames(6);
+    expect(contentOffset()).toBe('translate3d(0, -42.5px, 0)');
   });
 
   it('trusts the server again when a scroll sent to it is not answered', async () => {
