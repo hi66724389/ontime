@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { IoArrowUp } from 'react-icons/io5';
 
 import useInfo from '../../../hooks-query/useInfo';
@@ -13,6 +14,7 @@ interface OtherAddressesProps {
 }
 
 export default function OtherAddresses({ currentLocation }: OtherAddressesProps) {
+  const { t } = useTranslation();
   const { data } = useInfo();
   const externalInterfaces = getExternalInterfaces(data.networkInterfaces);
 
@@ -23,7 +25,7 @@ export default function OtherAddresses({ currentLocation }: OtherAddressesProps)
   return (
     <div className={style.footer}>
       <div className={style.header}>
-        <Eyebrow>Also available at</Eyebrow>
+        <Eyebrow>{t('nav.alsoAvailableAt')}</Eyebrow>
       </div>
       <div className={style.interfaces}>
         {externalInterfaces.map((nif) => {

@@ -1,5 +1,6 @@
 import { OntimeEvent } from 'ontime-types';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import * as Editor from '../../../common/components/editor-utils/EditorUtils';
 import AppLink from '../../../common/components/link/app-link/AppLink';
@@ -20,6 +21,7 @@ interface EventEditorProps {
 }
 
 export default function EventEditor({ event }: EventEditorProps) {
+  const { t } = useTranslation();
   const { data: customFields } = useCustomFields();
   const { updateEntry } = useEntryActionsContext();
 
@@ -65,15 +67,15 @@ export default function EventEditor({ event }: EventEditorProps) {
       />
       <div className={style.column}>
         <Editor.Title>
-          Custom Fields
-          {isEditor && <AppLink search='settings=manage__custom'>Manage Custom Fields</AppLink>}
+          {t('eventEditor.customFields')}
+          {isEditor && <AppLink search='settings=manage__custom'>{t('eventEditor.manageCustomFields')}</AppLink>}
         </Editor.Title>
         <EntryEditorCustomFields fields={customFields} handleSubmit={handleSubmit} entry={event} />
       </div>
       <div className={style.column}>
         <Editor.Title>
-          Automations
-          {isEditor && <AppLink search='settings=automation'>Manage Automations</AppLink>}
+          {t('eventEditor.automations')}
+          {isEditor && <AppLink search='settings=automation'>{t('eventEditor.manageAutomations')}</AppLink>}
         </Editor.Title>
         <EventEditorTriggers triggers={event.triggers} eventId={event.id} />
       </div>

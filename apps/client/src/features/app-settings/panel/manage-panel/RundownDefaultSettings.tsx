@@ -1,5 +1,6 @@
 import { EndAction, TimeStrategy, TimerType } from 'ontime-types';
 import { parseUserTime } from 'ontime-utils';
+import { useTranslation } from 'react-i18next';
 
 import TimeInput from '../../../../common/components/input/time-input/TimeInput';
 import Select from '../../../../common/components/select/Select';
@@ -9,6 +10,7 @@ import { editorSettingsDefaults, useEditorSettings } from '../../../../common/st
 import * as Panel from '../../panel-utils/PanelUtils';
 
 export default function RundownDefaultSettings() {
+  const { t } = useTranslation();
   const {
     defaultDuration,
     linkPrevious,
@@ -36,31 +38,31 @@ export default function RundownDefaultSettings() {
     <Panel.Section>
       <Panel.Card>
         <Panel.SubHeader>
-          Rundown defaults
-          <Tag>This browser only</Tag>
+          {t('rundownDefaults.title')}
+          <Tag>{t('rundownDefaults.browserOnly')}</Tag>
         </Panel.SubHeader>
         <Panel.Divider />
         <Panel.Section>
-          <Panel.Title>Default settings for new events</Panel.Title>
+          <Panel.Title>{t('rundownDefaults.sectionTitle')}</Panel.Title>
           <Panel.ListGroup>
             <Panel.ListItem>
               <Panel.Field
-                title='Link previous'
-                description='Whether the start time of new events should be linked to the previous event end time'
+                title={t('rundownDefaults.linkPrevious')}
+                description={t('rundownDefaults.linkPreviousDesc')}
               />
               <Switch size='large' checked={linkPrevious} onCheckedChange={setLinkPrevious} />
             </Panel.ListItem>
             <Panel.ListItem>
               <Panel.Field
-                title='Inherit group colour'
-                description='Whether new events and milestones inherit the colour of their parent group'
+                title={t('rundownDefaults.inheritGroupColour')}
+                description={t('rundownDefaults.inheritGroupColourDesc')}
               />
               <Switch size='large' checked={inheritGroupColour} onCheckedChange={setInheritGroupColour} />
             </Panel.ListItem>
             <Panel.ListItem>
               <Panel.Field
-                title='Timer strategy'
-                description='Which time should be maintained when event schedule is recalculated'
+                title={t('rundownDefaults.timerStrategy')}
+                description={t('rundownDefaults.timerStrategyDesc')}
               />
               <Select
                 value={defaultTimeStrategy}
@@ -69,15 +71,18 @@ export default function RundownDefaultSettings() {
                   setTimeStrategy(value);
                 }}
                 options={[
-                  { value: TimeStrategy.LockDuration, label: 'Duration' },
-                  { value: TimeStrategy.LockEnd, label: 'End Time' },
+                  { value: TimeStrategy.LockDuration, label: t('rundownDefaults.strategyDuration') },
+                  { value: TimeStrategy.LockEnd, label: t('rundownDefaults.strategyEndTime') },
                 ]}
               />
             </Panel.ListItem>
           </Panel.ListGroup>
           <Panel.ListGroup>
             <Panel.ListItem>
-              <Panel.Field title='Default duration' description='Default duration for new events' />
+              <Panel.Field
+                title={t('rundownDefaults.defaultDuration')}
+                description={t('rundownDefaults.defaultDurationDesc')}
+              />
               <TimeInput<'defaultDuration'>
                 name='defaultDuration'
                 submitHandler={(_field, value) => setDefaultDuration(value)}
@@ -86,7 +91,7 @@ export default function RundownDefaultSettings() {
               />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Timer type' description='Default type of timer for new events' />
+              <Panel.Field title={t('rundownDefaults.timerType')} description={t('rundownDefaults.timerTypeDesc')} />
               <Select
                 value={defaultTimerType}
                 onValueChange={(value: TimerType | null) => {
@@ -94,15 +99,15 @@ export default function RundownDefaultSettings() {
                   setDefaultTimerType(value);
                 }}
                 options={[
-                  { value: TimerType.CountDown, label: 'Count down' },
-                  { value: TimerType.CountUp, label: 'Count up' },
-                  { value: TimerType.Clock, label: 'Clock' },
-                  { value: TimerType.None, label: 'None' },
+                  { value: TimerType.CountDown, label: t('rundownDefaults.timerCountDown') },
+                  { value: TimerType.CountUp, label: t('rundownDefaults.timerCountUp') },
+                  { value: TimerType.Clock, label: t('rundownDefaults.timerClock') },
+                  { value: TimerType.None, label: t('rundownDefaults.timerNone') },
                 ]}
               />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='End Action' description='Default end action for new events' />
+              <Panel.Field title={t('rundownDefaults.endAction')} description={t('rundownDefaults.endActionDesc')} />
               <Select
                 value={defaultEndAction}
                 onValueChange={(value: EndAction | null) => {
@@ -110,16 +115,19 @@ export default function RundownDefaultSettings() {
                   setDefaultEndAction(value);
                 }}
                 options={[
-                  { value: EndAction.None, label: 'None' },
-                  { value: EndAction.LoadNext, label: 'Load next' },
-                  { value: EndAction.PlayNext, label: 'Play next' },
+                  { value: EndAction.None, label: t('rundownDefaults.endActionNone') },
+                  { value: EndAction.LoadNext, label: t('rundownDefaults.endActionLoadNext') },
+                  { value: EndAction.PlayNext, label: t('rundownDefaults.endActionPlayNext') },
                 ]}
               />
             </Panel.ListItem>
           </Panel.ListGroup>
           <Panel.ListGroup>
             <Panel.ListItem>
-              <Panel.Field title='Warning time' description='Default threshold for warning time in an event' />
+              <Panel.Field
+                title={t('rundownDefaults.warningTime')}
+                description={t('rundownDefaults.warningTimeDesc')}
+              />
               <TimeInput<'warnTime'>
                 name='warnTime'
                 submitHandler={(_field, value) => setWarnTime(value)}
@@ -128,7 +136,7 @@ export default function RundownDefaultSettings() {
               />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Danger time' description='Default threshold for danger time in an event' />
+              <Panel.Field title={t('rundownDefaults.dangerTime')} description={t('rundownDefaults.dangerTimeDesc')} />
               <TimeInput<'dangerTime'>
                 name='dangerTime'
                 submitHandler={(_field, value) => setDangerTime(value)}

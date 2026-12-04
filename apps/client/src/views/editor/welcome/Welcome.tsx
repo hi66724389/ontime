@@ -1,5 +1,6 @@
 import { ProjectStartup } from 'ontime-types';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoClose } from 'react-icons/io5';
 import { useNavigate } from 'react-router';
 
@@ -26,6 +27,7 @@ interface WelcomeProps {
 }
 
 export default function Welcome({ projectStartup, onClose }: WelcomeProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const startupMessage = getStartupMessage(projectStartup, Boolean(isOntimeCloud));
@@ -61,7 +63,7 @@ export default function Welcome({ projectStartup, onClose }: WelcomeProps) {
     try {
       await setShowWelcomeDialog(show);
     } catch (error) {
-      setErrorMessage(`Could not save startup preference: ${maybeAxiosError(error)}`);
+      setErrorMessage(t('welcome.savePrefError', { message: maybeAxiosError(error) }));
     }
   };
 
@@ -86,25 +88,25 @@ export default function Welcome({ projectStartup, onClose }: WelcomeProps) {
           <div className={style.about}>
             <img src='ontime-logo.png' alt='ontime' className={style.logo} />
             <div>Ontime v{appVersion}</div>
-            <ExternalLink href={websiteUrl}>Website</ExternalLink>
-            <ExternalLink href={documentationUrl}>Read the docs</ExternalLink>
-            <ExternalLink href={discordUrl}>Discord server</ExternalLink>
+            <ExternalLink href={websiteUrl}>{t('welcome.website')}</ExternalLink>
+            <ExternalLink href={documentationUrl}>{t('welcome.readDocs')}</ExternalLink>
+            <ExternalLink href={discordUrl}>{t('welcome.discord')}</ExternalLink>
           </div>
           <div className={style.column}>
             <div className={style.header}>
               {getWelcomeTitle(projectStartup)}
-              <IconButton aria-label='close welcome modal' variant='subtle-white' onClick={() => onClose()}>
+              <IconButton aria-label={t('welcome.closeAria')} variant='subtle-white' onClick={() => onClose()}>
                 <IoClose />
               </IconButton>
             </div>
             {startupMessage && <Info type={startupMessage.type}>{startupMessage.text}</Info>}
-            <Editor.Title>Select project</Editor.Title>
+            <Editor.Title>{t('welcome.selectProject')}</Editor.Title>
             <div className={style.tableContainer}>
               <table className={style.table}>
                 <thead>
                   <tr>
-                    <th>File Name</th>
-                    <th>Last Used</th>
+                    <th>{t('welcome.fileName')}</th>
+                    <th>{t('welcome.lastUsed')}</th>
                   </tr>
                 </thead>
                 <WelcomeProjectList loadProject={handleLoadProject} onClose={() => onClose()} />
@@ -117,13 +119,13 @@ export default function Welcome({ projectStartup, onClose }: WelcomeProps) {
         <div className={style.column}>
           {errorMessage && <Info type='error'>{errorMessage}</Info>}
           <div className={style.buttonRow}>
-            <Button onClick={handleLoadDemo}>Load demo project</Button>
+            <Button onClick={handleLoadDemo}>{t('welcome.loadDemo')}</Button>
             <input {...inputProps} />
             <Button onClick={handleImport} disabled={isImporting} loading={isImporting}>
-              Import project
+              {t('welcome.importProject')}
             </Button>
             <Button variant='primary' onClick={handleCallCreate}>
-              Create new...
+              {t('welcome.createNew')}
             </Button>
           </div>
           <Editor.Label className={style.inline}>
@@ -132,7 +134,7 @@ export default function Welcome({ projectStartup, onClose }: WelcomeProps) {
               disabled={showWelcomeDialog === undefined}
               onCheckedChange={handleShowOnStartup}
             />
-            Show this modal on next startup
+            {t('welcome.showOnStartup')}
           </Editor.Label>
         </div>
       }

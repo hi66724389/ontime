@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Button from '../../../common/components/buttons/Button';
 import { setClientRemote } from '../../hooks/useSocket';
@@ -15,6 +16,7 @@ interface RenameClientModalProps {
 }
 
 export function RenameClientModal({ id, name: currentName = '', isOpen, onClose }: RenameClientModalProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(currentName);
 
   const { setClientName } = setClientRemote;
@@ -31,19 +33,19 @@ export function RenameClientModal({ id, name: currentName = '', isOpen, onClose 
   return (
     <Dialog
       isOpen={isOpen}
-      title={`Rename Client: ${currentName}`}
+      title={t('clientModal.renameTitle', { name: currentName })}
       showCloseButton
       showBackdrop
       onClose={onClose}
       bodyElements={
         <div className={style.form}>
           <label className={style.label}>
-            Client name
+            {t('clientModal.clientName')}
             <Input
               height='large'
               fluid
               autoComplete='off'
-              placeholder='New name'
+              placeholder={t('clientModal.newNamePlaceholder')}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
@@ -53,10 +55,10 @@ export function RenameClientModal({ id, name: currentName = '', isOpen, onClose 
       footerElements={
         <>
           <Button variant='subtle' size='large' onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button variant='primary' size='large' onClick={handleRename} disabled={!canSubmit}>
-            Submit
+            {t('common.submit')}
           </Button>
         </>
       }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoArrowDown, IoArrowUp } from 'react-icons/io5';
 
 import Info from '../../../../common/components/info/Info';
@@ -11,6 +12,7 @@ import style from './ProjectPanel.module.scss';
 type SortParameter = 'alphabetical' | 'modified';
 
 export default function ProjectList() {
+  const { t } = useTranslation();
   const [editingMode, setEditingMode] = useState<EditMode | null>(null);
   const [editingFilename, setEditingFilename] = useState<string | null>(null);
   const [sortMode, setSortMode] = useState<ProjectSortMode>('modified-desc');
@@ -52,7 +54,7 @@ export default function ProjectList() {
     <>
       {numProjects > 20 && (
         <Info className={style.warningInfo} type='warning'>
-          You have {numProjects} projects. Consider deleting unused projects to improve performance.
+          {t('projectPanel.tooManyProjects', { count: numProjects })}
         </Info>
       )}
       <Panel.Table>
@@ -60,13 +62,13 @@ export default function ProjectList() {
           <tr>
             <th className={style.containCell} onClick={() => handleSort('alphabetical')}>
               <span className={style.sortableHeader}>
-                File Name
+                {t('projectPanel.fileName')}
                 <SortIcon sortMode={sortMode} type='alphabetical' />
               </span>
             </th>
             <th onClick={() => handleSort('modified')}>
               <span className={style.sortableHeader}>
-                Last Used
+                {t('projectPanel.lastUsed')}
                 <SortIcon sortMode={sortMode} type='modified' />
               </span>
             </th>
@@ -76,8 +78,8 @@ export default function ProjectList() {
         <tbody>
           {numProjects === 0 && (
             <Panel.TableEmpty
-              title='No projects yet'
-              description='Projects are the show files Ontime saves your rundown and settings into. Create one to get started.'
+              title={t('projectPanel.noProjectsTitle')}
+              description={t('projectPanel.noProjectsDesc')}
             />
           )}
           {data.reorderedProjectFiles.map((project) => (

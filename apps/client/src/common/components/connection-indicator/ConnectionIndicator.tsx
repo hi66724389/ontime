@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/shallow';
 
 import { ConnectionStatus, useConnectionStore } from '../../stores/connectionStore';
@@ -11,17 +12,12 @@ const recoveryNoticeDuration = 2500;
 
 type ConnectionNotice = 'reconnecting' | 'disconnected' | 'recovered';
 
-const labels: Record<ConnectionNotice, string> = {
-  reconnecting: 'Reconnecting',
-  disconnected: 'Disconnected',
-  recovered: 'Connected',
-};
-
 /**
  * Communicates interruptions to the server connection.
  * Interruptions we expect to recover on their own never reach this point, see the connection store.
  */
 export default function ConnectionIndicator() {
+  const { t } = useTranslation();
   const { status, recoveredAt } = useConnectionStore(
     useShallow((state) => ({ status: state.status, recoveredAt: state.recoveredAt })),
   );
@@ -47,7 +43,7 @@ export default function ConnectionIndicator() {
   return (
     <div className={cx([style.indicator, style[notice]])} role='status' aria-live='polite'>
       <span className={style.dot} />
-      {labels[notice]}
+      {t(`connection.${notice}`)}
     </div>
   );
 }

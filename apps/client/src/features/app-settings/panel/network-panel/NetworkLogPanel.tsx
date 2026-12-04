@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import useScrollIntoView from '../../../../common/hooks/useScrollIntoView';
 import { usePing } from '../../../../common/hooks/useSocket';
 import { isDocker } from '../../../../externals';
@@ -7,12 +9,13 @@ import ClientControlPanel from './client-control/ClientControlPanel';
 import LogExport from './NetworkLogExport';
 
 export default function NetworkLogPanel({ location }: PanelBaseProps) {
+  const { t } = useTranslation();
   const clientsRef = useScrollIntoView<HTMLDivElement>('clients', location);
   const logRef = useScrollIntoView<HTMLDivElement>('log', location);
 
   return (
     <>
-      <Panel.Header>Network</Panel.Header>
+      <Panel.Header>{t('networkPanel.title')}</Panel.Header>
       {isDocker && (
         <Panel.Section>
           <OntimeCloudStats />
@@ -29,12 +32,13 @@ export default function NetworkLogPanel({ location }: PanelBaseProps) {
 }
 
 function OntimeCloudStats() {
+  const { t } = useTranslation();
   const ping = usePing();
 
   return (
     <Panel.SubHeader>
-      Ontime cloud
-      <Panel.Description>Current ping: {Math.round(ping)}ms</Panel.Description>
+      {t('networkPanel.ontimeCloud')}
+      <Panel.Description>{t('networkPanel.currentPing', { ping: Math.round(ping) })}</Panel.Description>
     </Panel.SubHeader>
   );
 }

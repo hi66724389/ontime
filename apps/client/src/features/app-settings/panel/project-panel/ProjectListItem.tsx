@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   IoCopyOutline,
   IoDocumentOutline,
@@ -51,6 +52,7 @@ export default function ProjectListItem({
   onSubmit,
   onToggleEditMode,
 }: ProjectListItemProps) {
+  const { t } = useTranslation();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isDeleteOpen, setDeleteOpen] = useState(false);
@@ -61,7 +63,7 @@ export default function ProjectListItem({
       setSubmitError(null);
       try {
         if (!values.filename) {
-          setSubmitError('Filename cannot be blank');
+          setSubmitError(t('projectPanel.blankFilenameError'));
           return;
         }
         const action = actionType === 'rename' ? renameProject : duplicateProject;
@@ -144,7 +146,9 @@ export default function ProjectListItem({
         ) : (
           <>
             <td className={style.containCell}>{filename}</td>
-            <td>{current ? <Tag variant='active'>Loaded</Tag> : new Date(updatedAt).toLocaleString()}</td>
+            <td>
+              {current ? <Tag variant='active'>{t('projectPanel.loaded')}</Tag> : new Date(updatedAt).toLocaleString()}
+            </td>
             <td>
               <ActionMenu
                 current={current}
@@ -163,17 +167,17 @@ export default function ProjectListItem({
       <Dialog
         isOpen={isDeleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title='Delete project'
+        title={t('projectPanel.deleteTitle')}
         showBackdrop
         showCloseButton
-        bodyElements='You will permanently remove this project file. Are you sure?'
+        bodyElements={t('projectPanel.deleteBody')}
         footerElements={
           <>
             <Button size='large' onClick={() => setDeleteOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant='destructive' size='large' onClick={submitDelete} loading={loading}>
-              Delete project
+              {t('projectPanel.deleteConfirm')}
             </Button>
           </>
         }
@@ -192,6 +196,7 @@ interface ActionMenuProps {
   onMerge: (filename: string) => void;
 }
 function ActionMenu(props: ActionMenuProps) {
+  const { t } = useTranslation();
   const { current, filename, isDisabled, onChangeEditMode, onDelete, onLoad, onMerge } = props;
 
   const handleRename = () => {
@@ -214,22 +219,22 @@ function ActionMenu(props: ActionMenuProps) {
         {
           type: 'item',
           icon: IoDownloadOutline,
-          label: 'Load',
+          label: t('projectPanel.load'),
           onClick: () => onLoad(filename),
           disabled: current,
         },
         {
           type: 'item',
           icon: IoDownloadOutline,
-          label: 'Partial Load',
+          label: t('projectPanel.partialLoad'),
           onClick: () => onMerge(filename),
           disabled: current,
         },
-        { type: 'item', icon: IoPencilOutline, label: 'Rename', onClick: handleRename },
-        { type: 'item', icon: IoCopyOutline, label: 'Duplicate', onClick: handleDuplicate },
-        { type: 'item', icon: IoDocumentOutline, label: 'Download', onClick: handleDownload },
+        { type: 'item', icon: IoPencilOutline, label: t('common.rename'), onClick: handleRename },
+        { type: 'item', icon: IoCopyOutline, label: t('common.duplicate'), onClick: handleDuplicate },
+        { type: 'item', icon: IoDocumentOutline, label: t('common.download'), onClick: handleDownload },
         { type: 'divider' },
-        { type: 'item', icon: IoTrash, label: 'Delete', onClick: onDelete, disabled: current },
+        { type: 'item', icon: IoTrash, label: t('common.delete'), onClick: onDelete, disabled: current },
       ]}
     >
       <IoEllipsisHorizontal />

@@ -1,4 +1,5 @@
 import { KeyboardEvent, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoClose, IoSearch } from 'react-icons/io5';
 
 import IconButton from '../../../common/components/buttons/IconButton';
@@ -13,6 +14,7 @@ interface SettingsSearchProps {
 }
 
 export default function SettingsSearch({ query, onQueryChange, onSubmit }: SettingsSearchProps) {
+  const { t } = useTranslation();
   const searchRef = useRef<HTMLInputElement>(null);
   const isSearching = query.trim().length > 0;
 
@@ -37,7 +39,7 @@ export default function SettingsSearch({ query, onQueryChange, onSubmit }: Setti
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder='Search settings'
+        placeholder={t('settingsMenu.searchPlaceholder')}
         className={style.input}
         fluid
       />
@@ -45,7 +47,7 @@ export default function SettingsSearch({ query, onQueryChange, onSubmit }: Setti
         <IconButton
           variant='ghosted-white'
           size='small'
-          aria-label='Clear search'
+          aria-label={t('common.clear')}
           className={style.clear}
           onClick={() => {
             onQueryChange('');

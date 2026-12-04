@@ -1,5 +1,6 @@
 import { CustomField, CustomFieldKey } from 'ontime-types';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoAdd } from 'react-icons/io5';
 
 import { deleteCustomField, editCustomField, postCustomField } from '../../../../common/api/customFields';
@@ -21,6 +22,7 @@ type FormState = {
 };
 
 export default function CustomFieldSettings() {
+  const { t } = useTranslation();
   const { data, refetch } = useCustomFields();
   const [formState, setFormState] = useState<FormState>({ isOpen: false, field: undefined });
 
@@ -64,41 +66,42 @@ export default function CustomFieldSettings() {
           />
         )}
         <Panel.SubHeader>
-          Custom fields
+          {t('customFields.title')}
           <Button onClick={openNewForm}>
-            New <IoAdd />
+            {t('customFields.new')} <IoAdd />
           </Button>
         </Panel.SubHeader>
         <Panel.Divider />
         <Panel.Section>
           <Info>
-            <span>Custom fields allow for additional information to be added to an event.</span>
+            <span>{t('customFields.info1')}</span>
             <span>
-              To use custom fields as a data source in an{' '}
-              <AppLink search='settings=automation__automations'>Automation</AppLink>, please note the generated key.
+              {t('customFields.info2Prefix')}
+              <AppLink search='settings=automation__automations'>{t('customFields.info2Link')}</AppLink>
+              {t('customFields.info2Suffix')}
             </span>
-            <ExternalLink href={customFieldsDocsUrl}>See the docs</ExternalLink>
+            <ExternalLink href={customFieldsDocsUrl}>{t('customFields.seeDocs')}</ExternalLink>
           </Info>
         </Panel.Section>
         <Panel.Section>
           <Panel.Table>
             <thead>
               <tr>
-                <th>Colour</th>
-                <th>Type</th>
-                <th>Name</th>
-                <th>Key (used in Automations)</th>
+                <th>{t('customFields.colColour')}</th>
+                <th>{t('customFields.colType')}</th>
+                <th>{t('customFields.colName')}</th>
+                <th>{t('customFields.colKey')}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {entries.length === 0 && (
                 <Panel.TableEmpty
-                  title='No custom fields yet'
-                  description='Custom fields add your own columns to the rundown, and can be shown in views or used in automations.'
+                  title={t('customFields.emptyTitle')}
+                  description={t('customFields.emptyDesc')}
                   action={
                     <Button variant='primary' onClick={openNewForm}>
-                      Create custom field <IoAdd />
+                      {t('customFields.createAction')} <IoAdd />
                     </Button>
                   }
                 />

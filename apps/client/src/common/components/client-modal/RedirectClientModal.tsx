@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoArrowForward } from 'react-icons/io5';
 
 import { baseURI } from '../../../externals';
@@ -24,6 +25,7 @@ interface RedirectClientModalProps {
 }
 
 export function RedirectClientModal({ id, isOpen, name, currentPath, origin, onClose }: RedirectClientModalProps) {
+  const { t } = useTranslation();
   const { data } = useUrlPresets();
   const [path, setPath] = useState(currentPath);
   const [selected, setSelected] = useState(`/${navigatorConstants[0].url}`);
@@ -50,11 +52,11 @@ export function RedirectClientModal({ id, isOpen, name, currentPath, origin, onC
   const viewOptions = [
     ...navigatorConstants.map((view) => ({
       value: `/${view.url}`,
-      label: view.label,
+      label: t(`views.${view.url}`, { defaultValue: view.label }),
     })),
     ...enabledPresets.map((preset) => ({
       value: `preset-${preset.alias}`,
-      label: `URL Preset: ${preset.alias}`,
+      label: t('clientModal.urlPresetOption', { alias: preset.alias }),
     })),
   ];
 
@@ -64,46 +66,49 @@ export function RedirectClientModal({ id, isOpen, name, currentPath, origin, onC
       onClose={onClose}
       showCloseButton
       showBackdrop
-      title={`Redirect: ${name}`}
+      title={t('clientModal.redirectTitle', { name })}
       bodyElements={
         <>
           <Info>
-            <Info.Body>
-              Remotely redirect the client to a different URL. Choose a custom path or select a URL Preset.
-            </Info.Body>
+            <Info.Body>{t('clientModal.redirectInfo')}</Info.Body>
             <Info.Footer>
-              <ExternalLink href={settingsUrl}>Manage URL Presets</ExternalLink>
+              <ExternalLink href={settingsUrl}>{t('clientModal.managePresets')}</ExternalLink>
             </Info.Footer>
           </Info>
           <section className={style.section}>
             <div className={style.sectionHeader}>
-              <span className={style.label}>Enter custom path</span>
-              <span className={style.description}>Type the path the client should open.</span>
+              <span className={style.label}>{t('clientModal.enterCustomPath')}</span>
+              <span className={style.description}>{t('clientModal.enterCustomPathDesc')}</span>
             </div>
             <div className={style.inlineEntry}>
               <label className={style.textEntry}>
                 <span className={style.origin}>{origin}</span>
-                <Input placeholder='eg. /timer' fluid value={path} onChange={(event) => setPath(event.target.value)} />
+                <Input
+                  placeholder={t('clientModal.customPathPlaceholder')}
+                  fluid
+                  value={path}
+                  onChange={(event) => setPath(event.target.value)}
+                />
               </label>
               <Button
                 variant='primary'
-                aria-label='Redirect to custom path'
+                aria-label={t('clientModal.redirectToCustomPathAria')}
                 disabled={path === currentPath || path === ''}
                 className={style.redirect}
                 onClick={() => handleRedirect(path)}
               >
-                Redirect
+                {t('clientModal.redirect')}
                 <IoArrowForward />
               </Button>
             </div>
           </section>
           <div className={style.separator} role='separator'>
-            <span>Or</span>
+            <span>{t('common.or')}</span>
           </div>
           <section className={style.section}>
             <div className={style.sectionHeader}>
-              <span className={style.label}>Select view or URL Preset</span>
-              <span className={style.description}>Choose from the available destinations.</span>
+              <span className={style.label}>{t('clientModal.selectViewOrPreset')}</span>
+              <span className={style.description}>{t('clientModal.selectViewOrPresetDesc')}</span>
             </div>
             <div className={style.inlineEntry}>
               <label className={style.textEntry}>
@@ -120,12 +125,12 @@ export function RedirectClientModal({ id, isOpen, name, currentPath, origin, onC
               </label>
               <Button
                 variant='primary'
-                aria-label='Redirect to preset'
+                aria-label={t('clientModal.redirectToPresetAria')}
                 className={style.redirect}
                 disabled={selected === currentPath}
                 onClick={() => handleRedirect(selected)}
               >
-                Redirect <IoArrowForward />
+                {t('clientModal.redirect')} <IoArrowForward />
               </Button>
             </div>
           </section>

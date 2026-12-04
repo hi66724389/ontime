@@ -2,6 +2,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { ViewSettings as ViewSettingsType } from 'ontime-types';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { maybeAxiosError } from '../../../../common/api/utils';
 import Button from '../../../../common/components/buttons/Button';
@@ -18,6 +19,7 @@ import CodeEditorModal from './composite/StyleEditorModal';
 const cssOverrideDocsUrl = 'https://docs.getontime.no/features/custom-styling/';
 
 export default function ViewSettings() {
+  const { t } = useTranslation();
   const { data, status } = useViewSettings();
   const { updateViewSettings } = useUpdateViewSettings();
   const [isCodeEditorOpen, codeEditorHandler] = useDisclosure();
@@ -72,21 +74,21 @@ export default function ViewSettings() {
     >
       <Panel.Card>
         <Panel.SubHeader>
-          View settings
+          {t('viewSettings.title')}
           <Panel.InlineElements>
             <Button disabled={!isDirty} variant='ghosted' onClick={onReset}>
-              Revert to saved
+              {t('common.revertToSaved')}
             </Button>
             <Button type='submit' loading={isSubmitting} disabled={!isDirty} variant='primary'>
-              Save
+              {t('common.save')}
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
         <Panel.Divider />
         <Info>
-          You can customise the styles applied to Ontime views by providing overriding CSS rules.
+          {t('viewSettings.info')}
           <br />
-          <ExternalLink href={cssOverrideDocsUrl}>See the docs</ExternalLink>
+          <ExternalLink href={cssOverrideDocsUrl}>{t('viewSettings.seeDocs')}</ExternalLink>
         </Info>
         <Panel.Section>
           <Panel.Loader isLoading={status === 'pending'} />
@@ -97,14 +99,12 @@ export default function ViewSettings() {
               <Panel.Field
                 title={
                   <>
-                    <span>Override CSS styles</span>
-                    {overrideStylesEnabled && <Tag variant='warning'>ON</Tag>}
+                    <span>{t('viewSettings.overrideCss')}</span>
+                    {overrideStylesEnabled && <Tag variant='warning'>{t('common.on')}</Tag>}
                   </>
                 }
                 description={
-                  overrideStylesEnabled
-                    ? 'CSS override is ON. Ontime views will use the custom override stylesheet.'
-                    : 'Enables overriding view styles with custom stylesheet'
+                  overrideStylesEnabled ? t('viewSettings.overrideCssOnDesc') : t('viewSettings.overrideCssOffDesc')
                 }
                 descriptionTone={overrideStylesEnabled ? 'warning' : 'default'}
               />
@@ -114,21 +114,21 @@ export default function ViewSettings() {
                 onCheckedChange={(value: boolean) => setValue('overrideStyles', value, { shouldDirty: true })}
               />
               <Button onClick={codeEditorHandler.open} disabled={status !== 'success' || isSubmitting}>
-                Edit CSS override
+                {t('viewSettings.editCssOverride')}
               </Button>
             </Panel.ListItem>
           </Panel.ListGroup>
           <Panel.ListGroup>
             <Panel.ListItem>
-              <Panel.Field title='Timer colour' description='Default colour of a running timer' />
+              <Panel.Field title={t('viewSettings.timerColour')} description={t('viewSettings.timerColourDesc')} />
               <SwatchPickerRHF name='normalColor' control={control} />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Warning colour' description='Colour of a running timer in warning mode' />
+              <Panel.Field title={t('viewSettings.warningColour')} description={t('viewSettings.warningColourDesc')} />
               <SwatchPickerRHF name='warningColor' control={control} />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Danger colour' description='Colour of a running timer in danger mode' />
+              <Panel.Field title={t('viewSettings.dangerColour')} description={t('viewSettings.dangerColourDesc')} />
               <SwatchPickerRHF name='dangerColor' control={control} />
             </Panel.ListItem>
           </Panel.ListGroup>

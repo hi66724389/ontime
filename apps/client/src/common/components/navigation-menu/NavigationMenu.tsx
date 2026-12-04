@@ -1,12 +1,22 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useDisclosure, useFullscreenDocument } from '@mantine/hooks';
 import { memo, PropsWithChildren, useRef } from 'react';
-import { IoArrowBack, IoClose, IoExpand, IoLockClosedOutline, IoPencilOutline, IoSwapVertical } from 'react-icons/io5';
+import { useTranslation } from 'react-i18next';
+import {
+  IoArrowBack,
+  IoClose,
+  IoExpand,
+  IoGlobeOutline,
+  IoLockClosedOutline,
+  IoPencilOutline,
+  IoSwapVertical,
+} from 'react-icons/io5';
 import { LuCoffee } from 'react-icons/lu';
 import { useLocation } from 'react-router';
 
 import { dashboardUrl, isLocalhost, supportsFullscreen } from '../../../externals';
 import { canUseWakeLock, useKeepAwakeOptions } from '../../../features/keep-awake/useWakeLock';
+import { AppLanguage, setAppLanguage } from '../../../i18n';
 import { navigatorConstants } from '../../../viewerConfig';
 import useUrlPresets from '../../hooks-query/useUrlPresets';
 import { useIsSmallScreen } from '../../hooks/useIsSmallScreen';
@@ -30,6 +40,7 @@ interface NavigationMenuProps {
 
 export default memo(NavigationMenu);
 function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
+  const { t, i18n } = useTranslation();
   const id = useClientStore((store) => store.id);
   const name = useClientStore((store) => store.name);
   const isSmallScreen = useIsSmallScreen();
@@ -41,6 +52,9 @@ function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
   const location = useLocation();
   // keyboard focus opens on the close button, so a repeated Enter never follows a link out of the app
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const currentLang: AppLanguage = i18n.language === 'en' ? 'en' : 'zh-TW';
+  const nextLang: AppLanguage = currentLang === 'zh-TW' ? 'en' : 'zh-TW';
 
   return (
     <Dialog.Root
@@ -64,7 +78,7 @@ function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
               ref={closeButtonRef}
               variant='subtle-white'
               size='large'
-              aria-label='Close menu'
+              aria-label={t('nav.closeMenu')}
               onClick={onClose}
             >
               <IoClose />
@@ -73,36 +87,45 @@ function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
           {dashboardUrl && (
             <a href={dashboardUrl} className={style.cloudLink}>
               <IoArrowBack />
-              <span className={style.cloudLinkLabel}>Back to dashboard</span>
-              <span className={style.cloudLinkTag}>Ontime Cloud</span>
+              <span className={style.cloudLinkLabel}>{t('nav.backToDashboard')}</span>
+              <span className={style.cloudLinkTag}>{t('nav.ontimeCloud')}</span>
             </a>
           )}
           <div className={style.body}>
-            <MenuGroup label='This screen'>
+            <MenuGroup label={t('nav.thisScreen')}>
               {supportsFullscreen && (
-                <NavigationMenuToggle checked={fullscreen} icon={<IoExpand />} label='Fullscreen' onToggle={toggle} />
+                <NavigationMenuToggle
+                  checked={fullscreen}
+                  icon={<IoExpand />}
+                  label={t('nav.fullscreen')}
+                  onToggle={toggle}
+                />
               )}
               <NavigationMenuToggle
                 checked={mirror}
                 icon={<IoSwapVertical />}
-                label='Flip Screen'
+                label={t('nav.flipScreen')}
                 onToggle={() => toggleMirror()}
               />
               {canUseWakeLock && (
                 <NavigationMenuToggle
                   checked={keepAwake}
                   icon={<LuCoffee />}
-                  label='Keep Awake'
+                  label={t('nav.keepAwake')}
                   onToggle={toggleKeepAwake}
                 />
               )}
               <NavigationMenuItem onClick={handlers.open}>
                 <IoPencilOutline />
-                Rename Client
+                {t('nav.renameClient')}
+              </NavigationMenuItem>
+              <NavigationMenuItem onClick={() => void setAppLanguage(nextLang)}>
+                <IoGlobeOutline />
+                {`${t('language.label')}: ${currentLang === 'zh-TW' ? t('language.shortZhTW') : t('language.shortEn')}`}
               </NavigationMenuItem>
             </MenuGroup>
 
-            <MenuGroup label='Ontime app'>
+            <MenuGroup label={t('nav.ontimeApp')}>
               <EditorNavigation />
               <ClientLink
                 to='cuesheet'
@@ -110,7 +133,7 @@ function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
                 postAction={isSmallScreen ? onClose : undefined}
               >
                 <IoLockClosedOutline />
-                Cuesheet
+                {t('views.cuesheet')}
               </ClientLink>
               <ClientLink
                 to='op'
@@ -118,11 +141,11 @@ function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
                 postAction={isSmallScreen ? onClose : undefined}
               >
                 <IoLockClosedOutline />
-                Operator
+                {t('views.operator')}
               </ClientLink>
             </MenuGroup>
 
-            <MenuGroup label='Views'>
+            <MenuGroup label={t('nav.views')}>
               {navigatorConstants.map((route) => (
                 <ClientLink
                   key={route.url}
@@ -130,7 +153,7 @@ function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
                   current={location.pathname === `/${route.url}`}
                   postAction={isSmallScreen ? onClose : undefined}
                 >
-                  {route.label}
+                  {t(`views.${route.url}`, { defaultValue: route.label })}
                 </ClientLink>
               ))}
             </MenuGroup>
@@ -157,6 +180,7 @@ function MenuGroup({ label, children }: PropsWithChildren<{ label: string }>) {
 }
 
 function PresetNavigation({ isSmallScreen, onClose }: { isSmallScreen: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
   const location = useLocation();
   const { data: urlPresets } = useUrlPresets();
   const navPresets = urlPresets.filter((preset) => preset.enabled && preset.displayInNav);
@@ -164,7 +188,7 @@ function PresetNavigation({ isSmallScreen, onClose }: { isSmallScreen: boolean; 
   if (navPresets.length === 0) return null;
 
   return (
-    <MenuGroup label='Presets'>
+    <MenuGroup label={t('nav.presets')}>
       {navPresets.map((preset) => (
         <ClientLink
           key={preset.alias}

@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router';
 
 // apply global axios config defaults
 import './common/api/axios.config';
+import './i18n';
 import AppRouter from './AppRouter';
 import ErrorBoundary from './common/components/error-boundary/ErrorBoundary';
 import IdentifyOverlay from './common/components/identify-overlay/IdentifyOverlay';

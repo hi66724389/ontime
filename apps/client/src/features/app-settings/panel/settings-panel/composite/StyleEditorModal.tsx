@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { getCSSContents, getCSSExample, postCSSContents } from '../../../../../common/api/assets';
 import { maybeAxiosError } from '../../../../../common/api/utils';
@@ -19,6 +20,7 @@ interface CodeEditorModalProps {
 }
 
 export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProps) {
+  const { t } = useTranslation();
   const { data: viewSettings, status: viewSettingsStatus } = useViewSettings();
   const [savedCss, setSavedCss] = useState('');
   const [draftCss, setDraftCss] = useState('');
@@ -118,7 +120,7 @@ export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProp
           setSavedCss('');
           setDraftCss('');
           setCssLoadStatus('error');
-          setError('Failed to load CSS from server');
+          setError(t('styleEditorModal.loadError'));
         }
       }
     }
@@ -128,12 +130,12 @@ export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProp
       isCancelled = true;
       exampleRequestId.current++;
     };
-  }, [isOpen]);
+  }, [isOpen, t]);
 
   return (
     <>
       <Modal
-        title='Edit CSS override'
+        title={t('styleEditorModal.title')}
         isOpen={isOpen}
         onClose={handleClose}
         showCloseButton
@@ -150,16 +152,14 @@ export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProp
           <div className={style.column}>
             {isOverrideEnabled ? (
               <Info>
-                Saved changes apply immediately to all open views. Keep a view open to see your changes as you work.
+                {t('styleEditorModal.overrideOnInfo1')}
                 <br />
-                Invalid CSS will be refused by the browser.
+                {t('styleEditorModal.overrideOnInfo2')}
               </Info>
             ) : (
-              <Info type='warning'>
-                CSS override is OFF, views do not use this stylesheet. Saving will turn the override on.
-              </Info>
+              <Info type='warning'>{t('styleEditorModal.overrideOffInfo')}</Info>
             )}
-            {error && <Panel.Error className={style.right}>{`Error: ${error}`}</Panel.Error>}
+            {error && <Panel.Error className={style.right}>{t('styleEditorModal.errorPrefix', { error })}</Panel.Error>}
             <Panel.InlineElements align='apart' className={style.editorActions}>
               <Button
                 variant='ghosted'
@@ -167,11 +167,11 @@ export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProp
                 disabled={saveLoading || exampleLoading || cssLoadStatus === 'loading'}
                 loading={exampleLoading}
               >
-                Load example CSS
+                {t('styleEditorModal.loadExample')}
               </Button>
               <Panel.InlineElements>
                 <Button onClick={handleClose} disabled={saveLoading}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button
                   variant='primary'
@@ -185,7 +185,7 @@ export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProp
                   }
                   loading={saveLoading}
                 >
-                  {isOverrideEnabled ? 'Save changes' : 'Save and enable'}
+                  {isOverrideEnabled ? t('styleEditorModal.saveChanges') : t('styleEditorModal.saveAndEnable')}
                 </Button>
               </Panel.InlineElements>
             </Panel.InlineElements>
@@ -195,17 +195,17 @@ export default function CodeEditorModal({ isOpen, onClose }: CodeEditorModalProp
       <Dialog
         isOpen={confirmDiscard}
         onClose={() => setConfirmDiscard(false)}
-        title='Discard changes'
+        title={t('styleEditorModal.discardTitle')}
         showBackdrop
         showCloseButton
-        bodyElements='You have unsaved changes to the CSS override. Close the editor and discard them?'
+        bodyElements={t('styleEditorModal.discardBody')}
         footerElements={
           <>
             <Button size='large' onClick={() => setConfirmDiscard(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant='destructive' size='large' onClick={handleDiscard}>
-              Discard changes
+              {t('styleEditorModal.discardAction')}
             </Button>
           </>
         }

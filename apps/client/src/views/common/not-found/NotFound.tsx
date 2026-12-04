@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import EmptyImage from '../../../assets/images/empty.svg?react';
@@ -7,29 +8,26 @@ import linkStyle from '../../../common/components/link/app-link/AppLink.module.s
 import style from './NotFound.module.scss';
 
 const alternateViews = [
-  { label: 'Timer', to: '/timer' },
-  { label: 'Backstage', to: '/backstage' },
-  { label: 'Countdown', to: '/countdown' },
+  { key: 'views.timer', to: '/timer' },
+  { key: 'views.backstage', to: '/backstage' },
+  { key: 'views.countdown', to: '/countdown' },
 ];
 
 export default function NotFound() {
+  const { t } = useTranslation();
   const canNavigate = !getIsNavigationLocked();
 
   return (
     <div className={style.notFound}>
       <section className={style.content}>
         <EmptyImage className={style.illustration} aria-hidden />
-        <h1>Page not found</h1>
-        <p>
-          {canNavigate
-            ? 'You might find what you need in another view.'
-            : 'This shared link is unavailable. Ask the link owner for a new link.'}
-        </p>
+        <h1>{t('notFound.title')}</h1>
+        <p>{canNavigate ? t('notFound.canNavigate') : t('notFound.locked')}</p>
         {canNavigate ? (
-          <nav className={style.actions} aria-label='Other views'>
+          <nav className={style.actions} aria-label={t('notFound.otherViewsAria')}>
             {alternateViews.map((view) => (
               <Link key={view.to} to={view.to} className={linkStyle.link}>
-                {view.label}
+                {t(view.key)}
               </Link>
             ))}
           </nav>

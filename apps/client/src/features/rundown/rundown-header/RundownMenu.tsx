@@ -1,6 +1,7 @@
 import { Toolbar } from '@base-ui/react/toolbar';
 import { useDisclosure } from '@mantine/hooks';
 import { memo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoEllipsisHorizontal, IoList, IoTrash } from 'react-icons/io5';
 
 import Button from '../../../common/components/buttons/Button';
@@ -19,6 +20,7 @@ interface RundownMenuProps {
 
 export default memo(RundownMenu);
 function RundownMenu({ allowNavigation }: RundownMenuProps) {
+  const { t } = useTranslation();
   const [isOpen, handlers] = useDisclosure();
 
   const clearSelectedEvents = useEventSelection((state) => state.clearSelectedEvents);
@@ -35,11 +37,11 @@ function RundownMenu({ allowNavigation }: RundownMenuProps) {
     <>
       <div className={style.apart}>
         <DropdownMenu
-          render={<Toolbar.Button render={<IconButton variant='subtle-white' aria-label='Rundown menu' />} />}
+          render={<Toolbar.Button render={<IconButton variant='subtle-white' aria-label={t('rundown.menuAria')} />} />}
           items={[
             {
               type: 'item',
-              label: 'Manage Rundowns...',
+              label: t('rundown.manageRundowns'),
               icon: IoList,
               onClick: () => setLocation('manage__rundowns'),
               disabled: !allowNavigation,
@@ -47,7 +49,7 @@ function RundownMenu({ allowNavigation }: RundownMenuProps) {
             { type: 'divider' },
             {
               type: 'destructive',
-              label: 'Clear all',
+              label: t('rundown.clearAll'),
               icon: IoTrash,
               onClick: handlers.open,
             },
@@ -60,21 +62,21 @@ function RundownMenu({ allowNavigation }: RundownMenuProps) {
       <Dialog
         isOpen={isOpen}
         onClose={handlers.close}
-        title='Clear rundown'
+        title={t('rundown.clearTitle')}
         showBackdrop
         showCloseButton
         bodyElements={
           <>
-            You will lose all data in your rundown. <br /> Are you sure?
+            {t('rundown.clearBody')} <br /> {t('rundown.areYouSure')}
           </>
         }
         footerElements={
           <>
             <Button variant='ghosted-white' size='large' onClick={handlers.close}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant='destructive' size='large' onClick={deleteAll}>
-              Delete all
+              {t('rundown.deleteAll')}
             </Button>
           </>
         }

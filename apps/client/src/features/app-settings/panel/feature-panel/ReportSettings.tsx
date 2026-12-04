@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoDownloadOutline, IoTrashBin } from 'react-icons/io5';
 
 import { deleteAllReport } from '../../../../common/api/report';
@@ -11,6 +12,7 @@ import ReportTable from './composite/ReportTable';
 import { getCombinedReport, getGroupReports, getRunSummary, makeReportCSV } from './reportSettings.utils';
 
 export default function ReportSettings() {
+  const { t } = useTranslation();
   const { report } = useReport();
   const { eventReports, rundown, show } = report;
 
@@ -36,15 +38,15 @@ export default function ReportSettings() {
     <Panel.Section>
       <Panel.Card>
         <Panel.SubHeader>
-          Runtime report
+          {t('sharingPanel.runtimeReport')}
           <Panel.InlineElements>
             <Button onClick={downloadCSV} disabled={!hasReport}>
               <IoDownloadOutline />
-              Export CSV
+              {t('sharingPanel.exportCsv')}
             </Button>
             <Button variant='subtle-destructive' onClick={deleteAllReport} disabled={!hasReport}>
               <IoTrashBin />
-              Clear Report
+              {t('sharingPanel.clearReport')}
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
@@ -52,10 +54,7 @@ export default function ReportSettings() {
 
         {!hasReport ? (
           <Panel.Section>
-            <Panel.EmptyState
-              title='No report yet'
-              description='Start an event to record actual timings against the schedule.'
-            />
+            <Panel.EmptyState title={t('sharingPanel.noReportTitle')} description={t('sharingPanel.noReportDesc')} />
           </Panel.Section>
         ) : (
           <>

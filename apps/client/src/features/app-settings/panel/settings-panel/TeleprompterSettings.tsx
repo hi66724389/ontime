@@ -2,6 +2,7 @@ import type { TeleprompterHeading, TeleprompterSettings as TeleprompterSettingsT
 import { teleprompterCharsPerLine } from 'ontime-utils';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { maybeAxiosError } from '../../../../common/api/utils';
 import Button from '../../../../common/components/buttons/Button';
@@ -18,16 +19,17 @@ import * as Panel from '../../panel-utils/PanelUtils';
 
 import style from './TeleprompterSettings.module.scss';
 
-const headingOptions: { value: TeleprompterHeading; label: string }[] = [
-  { value: 'title', label: 'Title' },
-  { value: 'cue', label: 'Cue' },
-  { value: 'both', label: 'Cue and title' },
-  { value: 'none', label: 'None' },
-];
-
 export default function TeleprompterSettings() {
+  const { t } = useTranslation();
   const { data, status, mutateAsync } = useTeleprompterSettings();
   const { data: customFields } = useCustomFields();
+
+  const headingOptions: { value: TeleprompterHeading; label: string }[] = [
+    { value: 'title', label: t('teleprompterSettings.headingTitle') },
+    { value: 'cue', label: t('teleprompterSettings.headingCue') },
+    { value: 'both', label: t('teleprompterSettings.headingBoth') },
+    { value: 'none', label: t('teleprompterSettings.headingNone') },
+  ];
 
   const {
     handleSubmit,
@@ -68,24 +70,21 @@ export default function TeleprompterSettings() {
     >
       <Panel.Card className={style.card}>
         <Panel.SubHeader>
-          Teleprompter
+          {t('teleprompterSettings.title')}
           <Panel.InlineElements>
             <Button disabled={!isDirty || isSubmitting} variant='ghosted' onClick={onReset}>
-              Revert to saved
+              {t('common.revertToSaved')}
             </Button>
             <Button type='submit' loading={isSubmitting} disabled={!isDirty} variant='primary'>
-              Save
+              {t('common.save')}
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
         <Panel.Divider />
         <Info className={style.info}>
-          <Info.Body>
-            These project settings define the shared script so screens stay in sync. Adjust layout and playback
-            separately in each teleprompter view.
-          </Info.Body>
+          <Info.Body>{t('teleprompterSettings.info')}</Info.Body>
           <Info.Footer>
-            <ExternalLink href={getAppUrl('teleprompter')}>Open teleprompter</ExternalLink>
+            <ExternalLink href={getAppUrl('teleprompter')}>{t('teleprompterSettings.openTeleprompter')}</ExternalLink>
           </Info.Footer>
         </Info>
         <Panel.Section className={style.body}>
@@ -93,10 +92,13 @@ export default function TeleprompterSettings() {
           <Panel.Error>{errors.root?.message}</Panel.Error>
           <Panel.ListGroup className={style.fields}>
             <Panel.ListItem>
-              <Panel.Field title='Script field' description='Source text for the shared script' />
+              <Panel.Field
+                title={t('teleprompterSettings.scriptField')}
+                description={t('teleprompterSettings.scriptFieldDesc')}
+              />
               <Select
                 fluid
-                aria-label='Script field'
+                aria-label={t('teleprompterSettings.scriptField')}
                 value={watch('script')}
                 onValueChange={(value: string | null) => {
                   if (value !== null) setValue('script', value, { shouldDirty: true });
@@ -106,28 +108,40 @@ export default function TeleprompterSettings() {
             </Panel.ListItem>
             <Panel.ListItem>
               <Panel.Field
-                title='Line length'
-                description={`Characters per line, ${teleprompterCharsPerLine.min}–${teleprompterCharsPerLine.max}.`}
+                title={t('teleprompterSettings.lineLength')}
+                description={t('teleprompterSettings.lineLengthDesc', {
+                  min: teleprompterCharsPerLine.min,
+                  max: teleprompterCharsPerLine.max,
+                })}
                 error={errors.charsPerLine?.message}
               />
               <Input
                 type='number'
                 fluid
-                aria-label='Line length'
+                aria-label={t('teleprompterSettings.lineLength')}
                 {...register('charsPerLine', {
                   valueAsNumber: true,
-                  required: { value: true, message: 'Required field' },
-                  validate: (value) => Number.isInteger(value) || 'Use a whole number',
-                  min: { value: teleprompterCharsPerLine.min, message: `Minimum is ${teleprompterCharsPerLine.min}` },
-                  max: { value: teleprompterCharsPerLine.max, message: `Maximum is ${teleprompterCharsPerLine.max}` },
+                  required: { value: true, message: t('validation.requiredField') },
+                  validate: (value) => Number.isInteger(value) || t('validation.wholeNumber'),
+                  min: {
+                    value: teleprompterCharsPerLine.min,
+                    message: t('validation.minValue', { min: teleprompterCharsPerLine.min }),
+                  },
+                  max: {
+                    value: teleprompterCharsPerLine.max,
+                    message: t('validation.maxValue', { max: teleprompterCharsPerLine.max }),
+                  },
                 })}
               />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Event heading' description='Shown above the script of each event' />
+              <Panel.Field
+                title={t('teleprompterSettings.eventHeading')}
+                description={t('teleprompterSettings.eventHeadingDesc')}
+              />
               <Select
                 fluid
-                aria-label='Event heading'
+                aria-label={t('teleprompterSettings.eventHeading')}
                 value={watch('heading')}
                 onValueChange={(value: TeleprompterHeading | null) => {
                   if (value !== null) setValue('heading', value, { shouldDirty: true });

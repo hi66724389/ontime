@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoAdd } from 'react-icons/io5';
 
 import { restoreDemoView } from '../../../../common/api/customViews';
@@ -13,6 +14,7 @@ import { customViewsDocs } from './customViews.utils';
 import CustomViewsList from './CustomViewsList';
 
 export default function CustomViews() {
+  const { t } = useTranslation();
   const { data, refetch, status } = useCustomViews();
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -39,13 +41,13 @@ export default function CustomViews() {
       <Panel.Card>
         {isUploadOpen && <CustomViewForm onComplete={handleUploadComplete} onClose={() => setIsUploadOpen(false)} />}
         <Panel.SubHeader>
-          Custom views
+          {t('customViews.title')}
           <Panel.InlineElements>
             <Button variant='ghosted' onClick={handleRestoreDemo} disabled={hasDemoView}>
-              Restore demo
+              {t('customViews.restoreDemo')}
             </Button>
             <Button onClick={() => setIsUploadOpen(true)}>
-              New <IoAdd />
+              {t('customViews.new')} <IoAdd />
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
@@ -53,11 +55,9 @@ export default function CustomViews() {
 
         <Panel.Section>
           <Info>
-            <span>
-              Upload one <strong>index.html</strong> per view to <strong>/external/&lt;name&gt;/</strong>.
-            </span>
-            External imports are not allowed, include all assets inside the html file.
-            <ExternalLink href={customViewsDocs}>See the docs</ExternalLink>
+            <span>{t('customViews.info1')}</span>
+            {t('customViews.info2')}
+            <ExternalLink href={customViewsDocs}>{t('customViews.seeDocs')}</ExternalLink>
           </Info>
         </Panel.Section>
 

@@ -1,5 +1,6 @@
 import { RenumberCues } from 'ontime-types';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
 
 import { maybeAxiosError } from '../../../common/api/utils';
@@ -17,6 +18,7 @@ type RenumberCueData = Pick<RenumberCues, 'increment' | 'prefix' | 'start'>;
 
 export default function RenumberCuesDialog() {
   'use memo';
+  const { t } = useTranslation();
   const { data } = useRundown();
   const { flatOrder } = data;
   const { onClose, isOpen } = useRenumberCuesDialogStore();
@@ -48,14 +50,14 @@ export default function RenumberCuesDialog() {
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title='Renumber cues'
+      title={t('rundown.renumberTitle')}
       showCloseButton
       showBackdrop
       bodyElements={
         <form id='renumber-cues-form' onSubmit={handleSubmit(onSubmit)} className={style.fields}>
           <div className={style.field}>
             <label className={style.label}>
-              Prefix
+              {t('rundown.prefix')}
               <Input
                 {...register('prefix')}
                 type='text'
@@ -69,7 +71,7 @@ export default function RenumberCuesDialog() {
           </div>
           <div className={style.field}>
             <label className={style.label}>
-              Start
+              {t('rundown.start')}
               <Input
                 {...register('start')}
                 type='number'
@@ -84,7 +86,7 @@ export default function RenumberCuesDialog() {
           </div>
           <div className={style.field}>
             <label className={style.label}>
-              Increment
+              {t('rundown.increment')}
               <Input
                 {...register('increment')}
                 type='number'
@@ -103,10 +105,10 @@ export default function RenumberCuesDialog() {
       footerElements={
         <>
           <Button type='button' variant='subtle-white' onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button type='submit' variant='primary' form='renumber-cues-form' loading={isSubmitting}>
-            Renumber
+            {t('rundown.renumberAction')}
           </Button>
         </>
       }

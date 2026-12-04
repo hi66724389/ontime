@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoAdd } from 'react-icons/io5';
 
 import Button from '../../../../common/components/buttons/Button';
@@ -8,6 +9,7 @@ import useAppSettingsNavigation from '../../useAppSettingsNavigation';
 import ProjectList from './ProjectList';
 
 export default function ManageProjects() {
+  const { t } = useTranslation();
   const { setLocation } = useAppSettingsNavigation();
   const [error, setError] = useState('');
   const { inputProps, selectFile, isImporting } = useProjectImport({ onError: setError });
@@ -22,13 +24,13 @@ export default function ManageProjects() {
       <input {...inputProps} />
       <Panel.Card>
         <Panel.SubHeader>
-          Manage projects
+          {t('projectPanel.manageProjects')}
           <Panel.InlineElements>
             <Button onClick={handleImport} disabled={isImporting} loading={isImporting}>
-              Import
+              {t('common.import')}
             </Button>
             <Button onClick={() => setLocation('project__create')} disabled={isImporting}>
-              New <IoAdd />
+              {t('projectPanel.new')} <IoAdd />
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>

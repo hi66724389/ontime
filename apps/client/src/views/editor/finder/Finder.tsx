@@ -1,5 +1,6 @@
 import { MaybeString } from 'ontime-types';
 import { KeyboardEvent, useDeferredValue, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import ToggleButton from '../../../common/components/buttons/ToggleButton';
 import Input from '../../../common/components/input/input/Input';
@@ -16,6 +17,7 @@ interface FinderProps {
 }
 
 export default function Finder({ isOpen, onClose }: FinderProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<MaybeString>(null);
   const [selectedId, setSelectedId] = useState<MaybeString>(null);
@@ -101,10 +103,10 @@ export default function Finder({ isOpen, onClose }: FinderProps) {
             autoFocus
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder='Search...'
+            placeholder={t('finder.searchPlaceholder')}
           />
           <div className={style.filters} data-testid='finder-filters'>
-            <span className={style.filterLabel}>Filter by</span>
+            <span className={style.filterLabel}>{t('finder.filterBy')}</span>
             {filters.map((option) => (
               <ToggleButton
                 key={option.key}
@@ -112,13 +114,15 @@ export default function Finder({ isOpen, onClose }: FinderProps) {
                 size='small'
                 onClick={() => handleFilter(option.key)}
               >
-                {option.label}
+                {t(`finder.filter${option.key.charAt(0).toUpperCase()}${option.key.slice(1)}`, {
+                  defaultValue: option.label,
+                })}
               </ToggleButton>
             ))}
           </div>
           <ul className={style.scrollContainer}>
             {error && <li className={style.error}>{error}</li>}
-            {!error && results.length === 0 && <li className={style.empty}>No results</li>}
+            {!error && results.length === 0 && <li className={style.empty}>{t('finder.noResults')}</li>}
             {results.map((entry) => {
               const isSelected = activeEntry?.id === entry.id;
               // the title and cue are already on the row, a match anywhere else needs showing
@@ -147,13 +151,16 @@ export default function Finder({ isOpen, onClose }: FinderProps) {
                       </div>
                     )}
                   </div>
-                  {isSelected && <span className={style.go}>Go ⏎</span>}
+                  {isSelected && <span className={style.go}>{t('finder.goAction')}</span>}
                 </li>
               );
             })}
             {hiddenResults > 0 && (
               <li className={style.more} data-testid='finder-more'>
-                {hiddenResults} more {hiddenResults === 1 ? 'result' : 'results'} — keep typing to narrow the search
+                {t('finder.moreResults', {
+                  count: hiddenResults,
+                  unit: hiddenResults === 1 ? t('finder.resultSingular') : t('finder.resultPlural'),
+                })}
               </li>
             )}
           </ul>
@@ -165,20 +172,25 @@ export default function Finder({ isOpen, onClose }: FinderProps) {
             <span className={style.hintItem}>
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd>
-              Navigate
+              {t('finder.hintNavigate')}
             </span>
             <span className={style.hintItem}>
               <Kbd>Enter</Kbd>
-              Go
+              {t('finder.hintGo')}
             </span>
             <span className={style.hintItem}>
               <Kbd>Esc</Kbd>
-              Close
+              {t('finder.hintClose')}
             </span>
           </div>
           {total > 0 && (
             <div className={style.count} data-testid='finder-count'>
-              {hiddenResults > 0 ? `Showing ${results.length} of ${total}` : `${total} result${total === 1 ? '' : 's'}`}
+              {hiddenResults > 0
+                ? t('finder.showingOf', { shown: results.length, total })
+                : t('finder.totalResults', {
+                    total,
+                    unit: total === 1 ? t('finder.resultSingular') : t('finder.resultPlural'),
+                  })}
             </div>
           )}
         </div>

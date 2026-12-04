@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import Button from '../../../../common/components/buttons/Button';
 import Input from '../../../../common/components/input/input/Input';
@@ -20,6 +21,13 @@ interface ProjectFormProps {
 }
 
 export default function ProjectForm({ action, filename, onSubmit, onCancel }: ProjectFormProps) {
+  const { t } = useTranslation();
+  const actionLabelKey =
+    action === 'duplicate'
+      ? 'projectPanel.actionDuplicate'
+      : action === 'rename'
+        ? 'projectPanel.actionRename'
+        : 'projectPanel.actionMerge';
   const {
     handleSubmit,
     register,
@@ -46,12 +54,12 @@ export default function ProjectForm({ action, filename, onSubmit, onCancel }: Pr
       <Input
         className={style.formInput}
         id='filename'
-        placeholder='Enter new name'
+        placeholder={t('projectPanel.enterNewName')}
         {...register('filename', { required: true })}
       />
       <Panel.InlineElements relation='inner'>
         <Button onClick={onCancel} variant='ghosted' disabled={isSubmitting}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           variant='primary'
@@ -59,7 +67,7 @@ export default function ProjectForm({ action, filename, onSubmit, onCancel }: Pr
           type='submit'
           className={style.saveButton}
         >
-          {action}
+          {t(actionLabelKey)}
         </Button>
       </Panel.InlineElements>
     </form>

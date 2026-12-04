@@ -1,5 +1,6 @@
 import { LogLevel, LogOrigin } from 'ontime-types';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoChevronDown, IoDownloadOutline } from 'react-icons/io5';
 
 import { downloadSessionLog } from '../../common/api/logs';
@@ -15,12 +16,12 @@ import { cx } from '../../common/utils/styleUtils';
 import style from './Log.module.scss';
 
 const origins = [
-  { origin: null, label: 'All' },
-  { origin: LogOrigin.Playback, label: 'Playback' },
-  { origin: LogOrigin.Automation, label: 'Automations' },
-  { origin: LogOrigin.Api, label: 'API' },
-  { origin: LogOrigin.Client, label: 'Clients' },
-  { origin: LogOrigin.Server, label: 'Server' },
+  { origin: null, labelKey: 'log.all' },
+  { origin: LogOrigin.Playback, labelKey: 'log.playback' },
+  { origin: LogOrigin.Automation, labelKey: 'log.automations' },
+  { origin: LogOrigin.Api, labelKey: 'log.api' },
+  { origin: LogOrigin.Client, labelKey: 'log.clients' },
+  { origin: LogOrigin.Server, labelKey: 'log.server' },
 ];
 
 async function download(session: 'current' | 'previous') {
@@ -32,6 +33,7 @@ async function download(session: 'current' | 'previous') {
 }
 
 export default function Log() {
+  const { t } = useTranslation();
   const { serverLogs, isPending } = useServerLog();
   const { logs: localLogs } = useLogData();
   const isExtracted = window.location.pathname.includes('/log');
@@ -59,38 +61,38 @@ export default function Log() {
           className={style.search}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder='Search, eg: failed or cue=12'
-          aria-label='Search log entries'
+          placeholder={t('log.searchPlaceholder')}
+          aria-label={t('log.searchAria')}
         />
         <DropdownMenu
-          render={<Button aria-label='Download log' />}
+          render={<Button aria-label={t('log.downloadLog')} />}
           items={[
-            { type: 'item', label: 'This session', onClick: () => download('current') },
-            { type: 'item', label: 'Previous session', onClick: () => download('previous') },
+            { type: 'item', label: t('log.thisSession'), onClick: () => download('current') },
+            { type: 'item', label: t('log.previousSession'), onClick: () => download('previous') },
           ]}
         >
-          <IoDownloadOutline /> <span className={style.actionLabel}>Download log</span> <IoChevronDown />
+          <IoDownloadOutline /> <span className={style.actionLabel}>{t('log.downloadLog')}</span> <IoChevronDown />
         </DropdownMenu>
       </div>
-      <div className={style.filters} role='group' aria-label='Filter log entries'>
-        {origins.map(({ origin, label }) => (
+      <div className={style.filters} role='group' aria-label={t('log.filterAria')}>
+        {origins.map(({ origin, labelKey }) => (
           <ToggleButton
-            key={label}
+            key={labelKey}
             size='small'
             pressed={selectedOrigin === origin}
             onClick={() => setSelectedOrigin(origin)}
           >
-            {label}
+            {t(labelKey)}
           </ToggleButton>
         ))}
         <span className={style.divider} />
         <ToggleButton size='small' pressed={isProblemsOnly} onClick={() => setIsProblemsOnly((current) => !current)}>
-          Problems only
+          {t('log.problemsOnly')}
         </ToggleButton>
       </div>
-      <ul className={style.log} aria-label='Event log entries'>
+      <ul className={style.log} aria-label={t('log.entriesAria')}>
         {entries.length === 0 && (
-          <li className={style.empty}>{isPending ? 'Loading…' : 'No entries match the search and filters.'}</li>
+          <li className={style.empty}>{isPending ? t('common.loading') : t('log.noMatchingEntries')}</li>
         )}
         {entries.map((logEntry) => (
           <li key={logEntry.id} className={`${style.logEntry} ${style[logEntry.level]}`}>
@@ -100,7 +102,7 @@ export default function Log() {
           </li>
         ))}
       </ul>
-      <p className={style.note}>Server entries refresh every {serverLogPollInterval / 1000} seconds</p>
+      <p className={style.note}>{t('log.refreshNote', { seconds: serverLogPollInterval / 1000 })}</p>
     </div>
   );
 }

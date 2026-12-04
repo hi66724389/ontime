@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import useAppVersion from '../../common/hooks-query/useAppVersion';
 import { isDocker } from '../../externals';
@@ -186,18 +187,62 @@ export function filterSettingsOptions(options: Readonly<SettingsOption[]>, query
   }, []);
 }
 
+const labelKeyMap: Record<string, string> = {
+  settings: 'settingsMenu.settings',
+  settings__data: 'settingsMenu.projectData',
+  settings__general: 'settingsMenu.generalSettings',
+  'settings__aux-timers': 'settingsMenu.auxTimers',
+  settings__view: 'settingsMenu.viewSettings',
+  settings__teleprompter: 'settingsMenu.teleprompter',
+  'settings__custom-views': 'settingsMenu.customViews',
+  settings__mcp: 'settingsMenu.mcpServer',
+  settings__port: 'settingsMenu.serverPort',
+  project: 'settingsMenu.project',
+  project__create: 'settingsMenu.createProject',
+  project__list: 'settingsMenu.manageProjects',
+  manage: 'settingsMenu.projectSettings',
+  manage__defaults: 'settingsMenu.rundownDefaults',
+  manage__custom: 'settingsMenu.customFields',
+  manage__rundowns: 'settingsMenu.manageRundowns',
+  manage__sheets: 'settingsMenu.importSpreadsheet',
+  automation: 'settingsMenu.automation',
+  automation__settings: 'settingsMenu.automationSettings',
+  automation__automations: 'settingsMenu.manageAutomations',
+  automation__triggers: 'settingsMenu.manageTriggers',
+  sharing: 'settingsMenu.sharingAndReporting',
+  sharing__presets: 'settingsMenu.urlPresets',
+  sharing__link: 'settingsMenu.shareLink',
+  sharing__report: 'settingsMenu.runtimeReport',
+  network: 'settingsMenu.network',
+  network__log: 'settingsMenu.eventLog',
+  network__clients: 'settingsMenu.manageClients',
+  about: 'settingsMenu.about',
+  shutdown: 'settingsMenu.shutdown',
+};
+
 export function useAppSettingsMenu() {
+  const { t } = useTranslation();
   const { data } = useAppVersion();
 
   const options: Readonly<SettingsOption[]> = useMemo(
     () =>
-      staticOptions.map((option) =>
+      staticOptions.map((option): SettingsOption => {
+        const translatedLabel = labelKeyMap[option.id] ? t(labelKeyMap[option.id]) : option.label;
+        if ('secondary' in option && option.secondary) {
+          const secondary = option.secondary.map((child) => ({
+            ...child,
+            label: labelKeyMap[child.id] ? t(labelKeyMap[child.id]) : child.label,
+          }));
+          return { ...option, label: translatedLabel, secondary };
+        }
+
         // if there is an update then highlight the about setting
-        option.id === 'about' && data.hasUpdates
-          ? Object.assign({}, option, { highlight: 'New version available' })
-          : option,
-      ),
-    [data],
+        if (option.id === 'about' && data.hasUpdates) {
+          return { ...option, label: translatedLabel, highlight: t('settingsMenu.newVersionAvailable') };
+        }
+        return { ...option, label: translatedLabel };
+      }),
+    [data.hasUpdates, t],
   );
 
   return { options };

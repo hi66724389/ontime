@@ -3,6 +3,7 @@ import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Toolbar } from '@base-ui/react/toolbar';
 import { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoChevronDown, IoOptions } from 'react-icons/io5';
 
 import Button from '../../../../common/components/buttons/Button';
@@ -56,6 +57,7 @@ export default function CuesheetTableHeaderToolbar({
   modeControls,
   showShare = false,
 }: CuesheetTableHeaderToolbarProps) {
+  const { t } = useTranslation();
   const canChangeMode = useCuesheetPermissions((state) => state.canChangeMode);
   const canShare = useCuesheetPermissions((state) => state.canShare);
 
@@ -87,10 +89,10 @@ export default function CuesheetTableHeaderToolbar({
             disabled={!modeControls.isCurrentRundown}
           >
             <Toolbar.Button render={<Toggle />} value={AppMode.Run} className={style.radioButton}>
-              Run
+              {t('cuesheet.runMode')}
             </Toolbar.Button>
             <Toolbar.Button render={<Toggle />} value={AppMode.Edit} className={style.radioButton}>
-              Edit
+              {t('cuesheet.editMode')}
             </Toolbar.Button>
           </ToggleGroup>
         </div>

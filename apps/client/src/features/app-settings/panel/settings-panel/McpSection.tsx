@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { generateUrl } from '../../../../common/api/session';
 import CopyTag from '../../../../common/components/copy-tag/CopyTag';
@@ -6,6 +7,7 @@ import { serverURL } from '../../../../externals';
 import * as Panel from '../../panel-utils/PanelUtils';
 
 export default function McpSection() {
+  const { t } = useTranslation();
   const [mcpEndpointUrl, setMcpEndpointUrl] = useState('');
 
   // generate url
@@ -27,19 +29,16 @@ export default function McpSection() {
   return (
     <Panel.Section>
       <Panel.Card>
-        <Panel.SubHeader>MCP Server</Panel.SubHeader>
-        <Panel.Paragraph>Connect any MCP-compatible AI agent to Ontime using the endpoint below.</Panel.Paragraph>
+        <Panel.SubHeader>{t('mcpSettings.title')}</Panel.SubHeader>
+        <Panel.Paragraph>{t('mcpSettings.description')}</Panel.Paragraph>
         <Panel.Divider />
         <Panel.ListGroup>
           <Panel.ListItem>
-            <Panel.Field title='Endpoint URL' description='Add this URL to your MCP client settings' />
+            <Panel.Field title={t('mcpSettings.endpointUrl')} description={t('mcpSettings.endpointUrlDesc')} />
             {mcpEndpointUrl && <CopyTag copyValue={mcpEndpointUrl}>{mcpEndpointUrl}</CopyTag>}
           </Panel.ListItem>
           <Panel.ListItem>
-            <Panel.Field
-              title='Client configuration snippet'
-              description='Paste this into your AI agent settings under "mcpServers"'
-            />
+            <Panel.Field title={t('mcpSettings.clientConfig')} description={t('mcpSettings.clientConfigDesc')} />
             {mcpEndpointUrl && <CopyTag copyValue={mcpClientConfig}>{mcpClientConfig}</CopyTag>}
           </Panel.ListItem>
         </Panel.ListGroup>

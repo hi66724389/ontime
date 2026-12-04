@@ -1,6 +1,18 @@
 import { ProjectStartup } from 'ontime-types';
 
+import i18n, { AppLanguage } from '../../../../i18n';
 import { getStartupMessage, getWelcomeTitle } from '../welcome.utils';
+
+let prevLang: AppLanguage;
+
+beforeAll(async () => {
+  prevLang = (i18n.language as AppLanguage) || 'zh-TW';
+  await i18n.changeLanguage('en');
+});
+
+afterAll(async () => {
+  await i18n.changeLanguage(prevLang);
+});
 
 describe('getStartupMessage()', () => {
   const recovered: ProjectStartup = { reason: 'recovered', project: 'new project', failedProject: 'my show' };

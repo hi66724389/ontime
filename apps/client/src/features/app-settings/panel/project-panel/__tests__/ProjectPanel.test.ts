@@ -3,14 +3,18 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { useEditorSettings } from '../../../../../common/stores/editorSettings';
+import i18n, { AppLanguage } from '../../../../../i18n';
 import ProjectPanel from '../ProjectPanel';
 
 vi.mock('../ManageProjects', () => ({ default: () => null }));
 
 let root: Root;
 let container: HTMLDivElement;
+let prevLang: AppLanguage;
 
-beforeEach(() => {
+beforeEach(async () => {
+  prevLang = (i18n.language as AppLanguage) || 'zh-TW';
+  await i18n.changeLanguage('en');
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   container = document.createElement('div');
   document.body.append(container);
@@ -21,6 +25,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   vi.unstubAllGlobals();
+  await i18n.changeLanguage(prevLang);
 });
 
 it('discards staged thresholds when project creation is cancelled', async () => {

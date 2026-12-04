@@ -1,6 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { OntimeView } from 'ontime-types';
 import { FormEvent, memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoClose } from 'react-icons/io5';
 import { useSearchParams } from 'react-router';
 
@@ -26,6 +27,7 @@ interface EditFormDrawerProps {
 
 export default memo(ViewParamsEditor);
 function ViewParamsEditor({ target, viewOptions }: EditFormDrawerProps) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: viewSettings } = useViewSettings();
   const { isOpen, close } = useViewParamsEditorStore();
@@ -76,13 +78,13 @@ function ViewParamsEditor({ target, viewOptions }: EditFormDrawerProps) {
         <Dialog.Popup className={style.drawer}>
           <div className={style.header}>
             <div className={style.headerText}>
-              <Dialog.Title className={style.title}>Customise</Dialog.Title>
-              <span className={style.target}>{viewLabels[target]}</span>
+              <Dialog.Title className={style.title}>{t('viewParams.customise')}</Dialog.Title>
+              <span className={style.target}>{t(`views.${target}`, { defaultValue: viewLabels[target] })}</span>
             </div>
             <IconButton
               variant='subtle-white'
               size='large'
-              aria-label='Close'
+              aria-label={t('common.close')}
               data-testid='close-view-params'
               onClick={handleClose}
             >
@@ -90,9 +92,7 @@ function ViewParamsEditor({ target, viewOptions }: EditFormDrawerProps) {
             </IconButton>
           </div>
           <div className={style.body}>
-            {viewSettings.overrideStyles && (
-              <Info className={style.info}>This view style is being modified by a custom CSS file.</Info>
-            )}
+            {viewSettings.overrideStyles && <Info className={style.info}>{t('viewParams.overrideCssInfo')}</Info>}
             <ViewParamsPresets target={target} />
             <form key={resetCount} id='edit-params-form' onSubmit={onParamsFormSubmit} className={style.sectionList}>
               {viewOptions.map((section) => (
@@ -108,7 +108,7 @@ function ViewParamsEditor({ target, viewOptions }: EditFormDrawerProps) {
           </div>
           <div className={style.footer}>
             <Button variant='subtle' size='large' onClick={resetParams} type='reset'>
-              Reset to default
+              {t('viewParams.resetToDefault')}
             </Button>
             <Button
               variant='primary'
@@ -117,7 +117,7 @@ function ViewParamsEditor({ target, viewOptions }: EditFormDrawerProps) {
               type='submit'
               data-testid='apply-view-params'
             >
-              Apply
+              {t('common.apply')}
             </Button>
           </div>
         </Dialog.Popup>

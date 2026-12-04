@@ -1,4 +1,5 @@
 import { Playback, TimerPhase } from 'ontime-types';
+import { useTranslation } from 'react-i18next';
 import { IoPause, IoPlay, IoPlaySkipBack, IoPlaySkipForward, IoReload, IoStop } from 'react-icons/io5';
 
 import { setPlayback } from '../../../../common/hooks/useSocket';
@@ -15,6 +16,7 @@ interface PlaybackButtonsProps {
 }
 
 export default function PlaybackButtons({ playback, numEvents, selectedEventIndex, timerPhase }: PlaybackButtonsProps) {
+  const { t } = useTranslation();
   const {
     isPlaying,
     isPaused,
@@ -60,7 +62,7 @@ export default function PlaybackButtons({ playback, numEvents, selectedEventInde
       </div>
       <div className={style.extra}>
         <TapButton onClick={setPlayback.roll} disabled={disableRoll} theme={Playback.Roll} active={isRolling}>
-          Roll
+          {t('playback.roll')}
         </TapButton>
         <TapButton onClick={setPlayback.reload} disabled={disableReload}>
           <IoReload className={style.invertX} />

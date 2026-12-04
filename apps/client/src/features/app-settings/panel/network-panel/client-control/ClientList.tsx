@@ -1,6 +1,7 @@
 import { useDisclosure } from '@mantine/hooks';
 import { Client } from 'ontime-types';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Button from '../../../../../common/components/buttons/Button';
 import { RedirectClientModal } from '../../../../../common/components/client-modal/RedirectClientModal';
@@ -14,6 +15,7 @@ import * as Panel from '../../../panel-utils/PanelUtils';
 import style from './ClientControlPanel.module.scss';
 
 export default function ClientList() {
+  const { t } = useTranslation();
   const id = useClientStore((store) => store.id);
   const clients = useClientStore((store) => store.clients);
   const [isOpenRedirect, redirectHandler] = useDisclosure();
@@ -58,20 +60,20 @@ export default function ClientList() {
         />
       )}
       <Panel.Section>
-        <Panel.Title>Ontime Clients ({ontimeClients.length})</Panel.Title>
+        <Panel.Title>{t('networkPanel.ontimeClients', { count: ontimeClients.length })}</Panel.Title>
         <Panel.Table>
           <thead>
             <tr>
-              <td style={{ width: '20%' }}>Client Name</td>
-              <td>Path</td>
+              <td style={{ width: '20%' }}>{t('networkPanel.clientName')}</td>
+              <td>{t('networkPanel.path')}</td>
               <td className={style.actionsHeader} />
             </tr>
           </thead>
           <tbody>
             {ontimeClients.length === 0 && (
               <Panel.TableEmpty
-                title='No Ontime clients connected'
-                description='Editor, cuesheet and operator windows appear here as they connect.'
+                title={t('networkPanel.noOntimeClientsTitle')}
+                description={t('networkPanel.noOntimeClientsDesc')}
               />
             )}
             {ontimeClients.map(([key, client]) => {
@@ -80,7 +82,7 @@ export default function ClientList() {
               return (
                 <tr key={key} className={cx([isCurrent && style.current])}>
                   <Panel.InlineElements relation='inner' as='td'>
-                    {isCurrent && <Tag variant='active'>SELF</Tag>}
+                    {isCurrent && <Tag variant='active'>{t('networkPanel.selfTag')}</Tag>}
                     {name}
                   </Panel.InlineElements>
                   <td className={style.copiable}>{path}</td>
@@ -96,14 +98,14 @@ export default function ClientList() {
                           setIdentify({ target: key, identify: !identify });
                         }}
                       >
-                        Identify
+                        {t('networkPanel.identify')}
                       </Button>
                       <Button
                         size='small'
                         data-testid={isCurrent ? '' : 'not-self-rename'}
                         onClick={() => openRename(key)}
                       >
-                        Rename
+                        {t('common.rename')}
                       </Button>
 
                       <Button
@@ -112,7 +114,7 @@ export default function ClientList() {
                         data-testid={isCurrent ? '' : 'not-self-redirect'}
                         onClick={() => openRedirect(key)}
                       >
-                        Redirect
+                        {t('networkPanel.redirect')}
                       </Button>
                     </Panel.InlineElements>
                   </td>
@@ -124,19 +126,19 @@ export default function ClientList() {
       </Panel.Section>
       <Panel.Divider />
       <Panel.Section>
-        <Panel.Title>Other Clients ({otherClients.length})</Panel.Title>
+        <Panel.Title>{t('networkPanel.otherClients', { count: otherClients.length })}</Panel.Title>
         <Panel.Table>
           <thead>
             <tr>
-              <td className={style.halfWidthNoWrap}>Client Name</td>
-              <td className={style.halfWidthNoWrap}>Client type</td>
+              <td className={style.halfWidthNoWrap}>{t('networkPanel.clientName')}</td>
+              <td className={style.halfWidthNoWrap}>{t('networkPanel.clientType')}</td>
             </tr>
           </thead>
           <tbody>
             {otherClients.length === 0 && (
               <Panel.TableEmpty
-                title='No other clients connected'
-                description='Views and integrations connected to this server are listed here.'
+                title={t('networkPanel.noOtherClientsTitle')}
+                description={t('networkPanel.noOtherClientsDesc')}
               />
             )}
             {otherClients.map(([key, client]) => {

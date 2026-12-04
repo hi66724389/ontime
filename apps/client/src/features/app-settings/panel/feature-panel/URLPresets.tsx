@@ -1,5 +1,6 @@
 import { OntimeView, URLPreset } from 'ontime-types';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoAdd, IoOpenOutline, IoPencil, IoTrash } from 'react-icons/io5';
 
 import { maybeAxiosError } from '../../../../common/api/utils';
@@ -22,6 +23,7 @@ type FormState = {
 const urlPresetsDocs = 'https://docs.getontime.no/features/url-presets/';
 
 export default function URLPresets() {
+  const { t } = useTranslation();
   const [formState, setFormState] = useState<FormState>({ isOpen: false, preset: undefined });
   const [actionError, setActionError] = useState<string | null>(null);
   const { data, status } = useUrlPresets();
@@ -45,21 +47,21 @@ export default function URLPresets() {
       <Panel.Card>
         {formState.isOpen && <URLPresetForm urlPreset={formState.preset} onClose={closeForm} />}
         <Panel.SubHeader>
-          URL Presets
+          {t('sharingPanel.urlPresets')}
           <Button onClick={openNewForm}>
-            New <IoAdd />
+            {t('sharingPanel.new')} <IoAdd />
           </Button>
         </Panel.SubHeader>
         <Panel.Divider />
         <Panel.Section>
           <Info>
-            URL presets are user pre-defined aliases to Ontime URLs.
+            {t('sharingPanel.presetsInfo1')}
             <br />
-            This URL can contain full configuration including parameters, or simply route to a specific view.
+            {t('sharingPanel.presetsInfo2')}
             <br />
             <br />
-            The easiest way to get started is to copy an URL from your browser and paste it into the form.
-            <ExternalLink href={urlPresetsDocs}>See the docs</ExternalLink>
+            {t('sharingPanel.presetsInfo3')}
+            <ExternalLink href={urlPresetsDocs}>{t('sharingPanel.seeDocs')}</ExternalLink>
           </Info>
         </Panel.Section>
         <Panel.Section>
@@ -68,21 +70,21 @@ export default function URLPresets() {
           <Panel.Table>
             <thead>
               <tr>
-                <th>Enabled</th>
-                <th>Show in nav</th>
-                <th>Target view</th>
-                <th>Alias</th>
+                <th>{t('sharingPanel.colEnabled')}</th>
+                <th>{t('sharingPanel.colShowInNav')}</th>
+                <th>{t('sharingPanel.colTargetView')}</th>
+                <th>{t('sharingPanel.colAlias')}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {data.length === 0 && (
                 <Panel.TableEmpty
-                  title='No URL presets yet'
-                  description='A preset gives one of your views a short, memorable address, with all of its options baked in.'
+                  title={t('sharingPanel.emptyTitle')}
+                  description={t('sharingPanel.emptyDesc')}
                   action={
                     <Button variant='primary' onClick={openNewForm}>
-                      Create preset <IoAdd />
+                      {t('sharingPanel.createPreset')} <IoAdd />
                     </Button>
                   }
                 />
@@ -96,7 +98,7 @@ export default function URLPresets() {
                         checked={preset.enabled}
                         onCheckedChange={(enabled) => persistPreset({ ...preset, enabled })}
                         disabled={isMutating}
-                        aria-label='Toggle preset enabled'
+                        aria-label={t('sharingPanel.toggleEnabledAria')}
                       />
                     </td>
                     <td>
@@ -121,7 +123,7 @@ export default function URLPresets() {
                       <IconButton
                         onClick={() => openEditForm(preset)}
                         variant='ghosted-white'
-                        aria-label='Edit entry'
+                        aria-label={t('sharingPanel.editEntryAria')}
                         data-testid={`field__edit_${index}`}
                         disabled={isMutating}
                       >
@@ -130,7 +132,7 @@ export default function URLPresets() {
                       <IconButton
                         onClick={() => deletePreset(preset.alias)}
                         variant='ghosted-destructive'
-                        aria-label='Delete entry'
+                        aria-label={t('sharingPanel.deleteEntryAria')}
                         data-testid={`field__delete_${index}`}
                         disabled={isMutating}
                       >

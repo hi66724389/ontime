@@ -1,4 +1,5 @@
 import { useLocalStorage } from '@mantine/hooks';
+import { useTranslation } from 'react-i18next';
 import { IoChevronDown, IoChevronUp, IoSettingsOutline } from 'react-icons/io5';
 
 import IconButton from '../../../common/components/buttons/IconButton';
@@ -13,6 +14,7 @@ import PlaybackTimer from './playback-timer/PlaybackTimer';
 import style from './PlaybackControl.module.scss';
 
 export default function PlaybackControl() {
+  const { t } = useTranslation();
   const data = usePlaybackControl();
   const { setLocation } = useAppSettingsNavigation();
   const [collapsed, setCollapsed] = useLocalStorage({ key: 'ontime-aux-timers-collapsed', defaultValue: false });
@@ -31,17 +33,17 @@ export default function PlaybackControl() {
       />
       <div className={style.auxHeader}>
         <span className={style.label}>
-          Aux timers
+          {t('control.auxTimers')}
           {collapsed && isAuxTimerActive && <span className={style.activeIndicator} />}
         </span>
         <div className={style.auxHeaderButtons}>
           <Tooltip
-            text='Name aux timers'
+            text={t('control.nameAuxTimers')}
             render={
               <IconButton
                 size='small'
                 variant='subtle-white'
-                aria-label='Name aux timers'
+                aria-label={t('control.nameAuxTimers')}
                 onClick={() => setLocation('settings__aux-timers')}
               />
             }
@@ -51,7 +53,7 @@ export default function PlaybackControl() {
           <IconButton
             size='small'
             variant='subtle-white'
-            aria-label={collapsed ? 'Expand aux timers' : 'Collapse aux timers'}
+            aria-label={collapsed ? t('control.expandAuxTimers') : t('control.collapseAuxTimers')}
             onClick={() => setCollapsed(!collapsed)}
           >
             {collapsed ? <IoChevronUp /> : <IoChevronDown />}

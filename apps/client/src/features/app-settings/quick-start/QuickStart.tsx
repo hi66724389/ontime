@@ -1,6 +1,7 @@
 import { QuickStartData } from 'ontime-types';
 import { parseUserTime } from 'ontime-utils';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { quickProject } from '../../../common/api/db';
 import { invalidateAllCaches, maybeAxiosError } from '../../../common/api/utils';
@@ -21,6 +22,7 @@ interface QuickStartProps {
 }
 
 export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
+  const { t } = useTranslation();
   const { defaultWarnTime, defaultDangerTime, setDangerTime, setWarnTime } = useEditorSettings();
 
   const formDefaults: QuickStartForm = {
@@ -68,18 +70,23 @@ export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
       onClose={onClose}
       showBackdrop
       showCloseButton
-      title='Create new project...'
+      title={t('quickStart.title')}
       bodyElements={
         <form onSubmit={handleSubmit(onSubmit)} id='quick-start'>
           <Panel.ListGroup>
             <Panel.ListItem>
-              <Panel.Field title='Project title' description='Shown as the title in some views' />
-              <Input maxLength={150} placeholder='Project title' fluid {...register('project.title')} />
+              <Panel.Field title={t('quickStart.projectTitle')} description={t('quickStart.projectTitleDesc')} />
+              <Input
+                maxLength={150}
+                placeholder={t('quickStart.projectTitlePlaceholder')}
+                fluid
+                {...register('project.title')}
+              />
             </Panel.ListItem>
             <Panel.ListItem>
               <Panel.Field
-                title='Time format'
-                description='Default time format to show in views 12 / 24 hours'
+                title={t('generalSettings.timeFormat')}
+                description={t('generalSettings.timeFormatDesc')}
                 error={errors.settings?.timeFormat?.message}
               />
               <Select
@@ -90,15 +97,15 @@ export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
                 }}
                 defaultValue='24'
                 options={[
-                  { value: '12', label: '12 hours 11:00:10 PM' },
-                  { value: '24', label: '24 hours 23:00:10' },
+                  { value: '12', label: t('generalSettings.timeFormat12') },
+                  { value: '24', label: t('generalSettings.timeFormat24') },
                 ]}
               />
             </Panel.ListItem>
             <Panel.ListItem>
               <Panel.Field
-                title='Views language'
-                description='Language to be displayed in views'
+                title={t('generalSettings.viewsLanguage')}
+                description={t('generalSettings.viewsLanguageDesc')}
                 error={errors.settings?.language?.message}
               />
               <Select
@@ -109,12 +116,13 @@ export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
                 }}
                 defaultValue='en'
                 options={[
-                  { value: 'en', label: 'English' },
-                  { value: 'fr', label: 'French' },
-                  { value: 'de', label: 'German' },
-                  { value: 'it', label: 'Italian' },
-                  { value: 'pt', label: 'Portuguese' },
-                  { value: 'es', label: 'Spanish' },
+                  { value: 'zh-TW', label: t('generalSettings.langZhTW') },
+                  { value: 'en', label: t('generalSettings.langEn') },
+                  { value: 'fr', label: t('generalSettings.langFr') },
+                  { value: 'de', label: t('generalSettings.langDe') },
+                  { value: 'it', label: t('generalSettings.langIt') },
+                  { value: 'pt', label: t('generalSettings.langPt') },
+                  { value: 'es', label: t('generalSettings.langEs') },
                 ]}
               />
             </Panel.ListItem>
@@ -122,7 +130,10 @@ export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
 
           <Panel.ListGroup>
             <Panel.ListItem>
-              <Panel.Field title='Warning time' description='Default threshold for warning time in an event' />
+              <Panel.Field
+                title={t('rundownDefaults.warningTime')}
+                description={t('rundownDefaults.warningTimeDesc')}
+              />
               <TimeInput<'warnTime'>
                 name='warnTime'
                 submitHandler={(_field, value) => setValue('warnTime', value, { shouldDirty: true })}
@@ -131,7 +142,7 @@ export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
               />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Danger time' description='Default threshold for danger time in an event' />
+              <Panel.Field title={t('rundownDefaults.dangerTime')} description={t('rundownDefaults.dangerTimeDesc')} />
               <TimeInput<'dangerTime'>
                 name='dangerTime'
                 submitHandler={(_field, value) => setValue('dangerTime', value, { shouldDirty: true })}
@@ -146,10 +157,10 @@ export default function QuickStart({ isOpen, onClose }: QuickStartProps) {
         <>
           {errors?.root && <Panel.Error>{errors.root.message}</Panel.Error>}
           <Button variant='ghosted' onClick={onClose} disabled={false}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button variant='primary' type='submit' form='quick-start' disabled={!isValid} loading={isSubmitting}>
-            Create project
+            {t('quickStart.createProject')}
           </Button>
         </>
       }

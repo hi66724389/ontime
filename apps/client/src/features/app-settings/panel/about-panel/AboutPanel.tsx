@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import Info from '../../../../common/components/info/Info';
 import {
   buyMeACoffeeUrl,
@@ -15,25 +17,27 @@ import CloudPanel from './CloudPanel';
 import ExternalLinkRow from './ExternalLinkRow';
 
 export default function AboutPanel() {
+  const { t } = useTranslation();
+
   return (
     <>
-      <Panel.Header>About Ontime</Panel.Header>
+      <Panel.Header>{t('about.title')}</Panel.Header>
       <Panel.Section>
         <Panel.Card>
           <Panel.SubHeader>Ontime</Panel.SubHeader>
           <Panel.Divider />
-          <Info>Free, open-source software for managing rundowns and event timers.</Info>
+          <Info>{t('about.info')}</Info>
           <Panel.ListGroup>
-            <ExternalLinkRow href={websiteUrl} title='www.getontime.no' description='App site and downloads' />
+            <ExternalLinkRow href={websiteUrl} title='www.getontime.no' description={t('about.websiteDesc')} />
             <ExternalLinkRow
               href={githubSponsorUrl}
-              title='GitHub Sponsors'
-              description='Support development through GitHub'
+              title={t('about.githubSponsors')}
+              description={t('about.githubSponsorsDesc')}
             />
             <ExternalLinkRow
               href={buyMeACoffeeUrl}
-              title='Buy Me a Coffee'
-              description='Make a one-time contribution'
+              title={t('about.buyMeACoffee')}
+              description={t('about.buyMeACoffeeDesc')}
             />
           </Panel.ListGroup>
         </Panel.Card>
@@ -41,7 +45,7 @@ export default function AboutPanel() {
       <CloudPanel />
       <Panel.Section>
         <Panel.Card>
-          <Panel.SubHeader>Current version</Panel.SubHeader>
+          <Panel.SubHeader>{t('about.currentVersion')}</Panel.SubHeader>
           <Panel.Divider />
           <Panel.ListGroup>
             <AppVersion />
@@ -50,18 +54,18 @@ export default function AboutPanel() {
       </Panel.Section>
       <Panel.Section>
         <Panel.Card>
-          <Panel.SubHeader>Helpful links</Panel.SubHeader>
+          <Panel.SubHeader>{t('about.helpfulLinks')}</Panel.SubHeader>
           <Panel.Divider />
           <Panel.ListGroup>
             <ExternalLinkRow
               href={documentationUrl}
-              title='Read the docs'
-              description='Setup guides and feature documentation'
+              title={t('about.readDocs')}
+              description={t('about.readDocsDesc')}
             />
-            <ExternalLinkRow href={githubUrl} title='GitHub' description='Report issues or contribute to Ontime' />
-            <ExternalLinkRow href={youtubeUrl} title='YouTube' description='Watch tutorials and feature walkthroughs' />
-            <ExternalLinkRow href={discordUrl} title='Discord' description='Get help and share suggestions' />
-            <ExternalLinkRow href={subredditUrl} title='Reddit' description='Join the Ontime community discussion' />
+            <ExternalLinkRow href={githubUrl} title='GitHub' description={t('about.githubDesc')} />
+            <ExternalLinkRow href={youtubeUrl} title='YouTube' description={t('about.youtubeDesc')} />
+            <ExternalLinkRow href={discordUrl} title='Discord' description={t('about.discordDesc')} />
+            <ExternalLinkRow href={subredditUrl} title='Reddit' description={t('about.redditDesc')} />
           </Panel.ListGroup>
         </Panel.Card>
       </Panel.Section>

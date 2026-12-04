@@ -1,6 +1,7 @@
 import { OffsetMode, OntimeEvent, OntimeGroup, TimerPhase, TimerType } from 'ontime-types';
 import { dayInMs, isPlaybackActive, millisToString } from 'ontime-utils';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   TbCalendarClock,
   TbCalendarPin,
@@ -47,6 +48,7 @@ function formatTimeValue(time: number | null, shouldFormat: boolean | undefined)
 }
 
 export function StartTimesRuntime({ shouldFormat }: OverviewTimeElementsProps) {
+  const { t } = useTranslation();
   const { plannedEnd, plannedStart, actualStart } = useStartTimesOverview();
 
   const plannedStartText = formatTimeValue(plannedStart, shouldFormat);
@@ -57,15 +59,15 @@ export function StartTimesRuntime({ shouldFormat }: OverviewTimeElementsProps) {
 
   const multipleDays = maybePlannedDaySpan > 0;
   const plannedEndTooltip = multipleDays
-    ? `Planned end time (rundown spans over ${maybePlannedDaySpan + 1} days)`
-    : 'Planned end time';
+    ? t('overview.plannedEndDaysTooltip', { days: maybePlannedDaySpan + 1 })
+    : t('overview.plannedEndTooltip');
 
   return (
     <div className={style.column}>
       <div className={style.row}>
-        <span className={style.label}>Start</span>
+        <span className={style.label}>{t('overview.start')}</span>
         <Tooltip
-          text='Planned start time'
+          text={t('overview.plannedStartTooltip')}
           render={
             <div className={style.labelledElement}>
               <TbCalendarPin className={style.icon} />
@@ -77,7 +79,7 @@ export function StartTimesRuntime({ shouldFormat }: OverviewTimeElementsProps) {
           }
         />
         <Tooltip
-          text='Actual start time'
+          text={t('overview.actualStartTooltip')}
           render={
             <div className={style.labelledElement} data-testid='actual-start-time'>
               <TbCalendarClock className={style.icon} />
@@ -91,7 +93,7 @@ export function StartTimesRuntime({ shouldFormat }: OverviewTimeElementsProps) {
       </div>
 
       <div className={style.row}>
-        <span className={style.label}>End</span>
+        <span className={style.label}>{t('overview.end')}</span>
         <Tooltip
           text={plannedEndTooltip}
           render={
@@ -114,6 +116,7 @@ export function StartTimesRuntime({ shouldFormat }: OverviewTimeElementsProps) {
 }
 
 export function StartTimesPlanning({ shouldFormat }: OverviewTimeElementsProps) {
+  const { t } = useTranslation();
   const { plannedEnd, plannedStart } = useStartTimesOverview();
 
   const plannedStartText = formatTimeValue(plannedStart, shouldFormat);
@@ -123,15 +126,15 @@ export function StartTimesPlanning({ shouldFormat }: OverviewTimeElementsProps) 
 
   const multipleDays = maybePlannedDaySpan > 0;
   const plannedEndTooltip = multipleDays
-    ? `Planned end time (rundown spans over ${maybePlannedDaySpan + 1} days)`
-    : 'Planned end time';
+    ? t('overview.plannedEndDaysTooltip', { days: maybePlannedDaySpan + 1 })
+    : t('overview.plannedEndTooltip');
 
   return (
     <div className={style.column}>
       <div className={style.row2}>
-        <span className={style.label}>Start</span>
+        <span className={style.label}>{t('overview.start')}</span>
         <Tooltip
-          text='Planned start time'
+          text={t('overview.plannedStartTooltip')}
           render={
             <div className={style.labelledElement}>
               <TbCalendarPin className={style.icon} />
@@ -145,7 +148,7 @@ export function StartTimesPlanning({ shouldFormat }: OverviewTimeElementsProps) 
       </div>
 
       <div className={style.row2}>
-        <span className={style.label}>End</span>
+        <span className={style.label}>{t('overview.end')}</span>
         <Tooltip
           text={plannedEndTooltip}
           render={
@@ -171,6 +174,7 @@ export function StartTimesPlanning({ shouldFormat }: OverviewTimeElementsProps) 
  * Extracted to improve performance as this is a ticking value
  */
 function RundownExpectedEnd({ shouldFormat }: OverviewTimeElementsProps) {
+  const { t } = useTranslation();
   const expectedEnd = useRundownExpectedEnd();
 
   const [maybeExpectedEnd, maybeExpectedDaySpan] = useMemo(() => calculateEndAndDaySpan(expectedEnd), [expectedEnd]);
@@ -178,8 +182,8 @@ function RundownExpectedEnd({ shouldFormat }: OverviewTimeElementsProps) {
 
   const multipleDays = maybeExpectedEnd !== null && maybeExpectedDaySpan > 0;
   const tooltip = multipleDays
-    ? `Expected end time (rundown spans over ${maybeExpectedDaySpan + 1} days)`
-    : 'Expected end time';
+    ? t('overview.expectedEndDaysTooltip', { days: maybeExpectedDaySpan + 1 })
+    : t('overview.expectedEndTooltip');
 
   return (
     <Tooltip
@@ -208,6 +212,7 @@ export function MetadataTimes() {
 }
 
 function GroupTimes() {
+  const { t } = useTranslation();
   const { clock, mode, groupExpectedEnd, actualGroupStart, currentDay, playback, phase } = useGroupTimerOverView();
   const currentGroupId = useCurrentGroupId();
   const group = useLoadedEntry(currentGroupId) as OntimeGroup | null;
@@ -234,9 +239,11 @@ function GroupTimes() {
 
   return (
     <div className={style.metadataRow}>
-      <span className={group?.title ? style.labelTitle : style.label}>{`${group?.title || 'Group'} `}</span>
+      <span
+        className={group?.title ? style.labelTitle : style.label}
+      >{`${group?.title || t('overview.groupFallback')} `}</span>
       <div className={style.labelledElement}>
-        <Tooltip text='Time to planned group end' render={<TbFolderPin className={style.icon} />} />
+        <Tooltip text={t('overview.timeToPlannedGroupEnd')} render={<TbFolderPin className={style.icon} />} />
         <span
           className={cx([
             style.time,
@@ -248,7 +255,7 @@ function GroupTimes() {
         </span>
       </div>
       <div className={style.labelledElement}>
-        <Tooltip text='Time to expected group end' render={<TbFolderStar className={style.icon} />} />
+        <Tooltip text={t('overview.timeToExpectedGroupEnd')} render={<TbFolderStar className={style.icon} />} />
         <span
           className={cx([
             style.time,
@@ -264,6 +271,7 @@ function GroupTimes() {
 }
 
 function FlagTimes() {
+  const { t } = useTranslation();
   const { clock, mode, actualStart, plannedStart, playback, currentDay, phase } = useFlagTimerOverView();
   const { id, expectedStart } = useNextFlag();
   const entry = useLoadedEntry(id) as OntimeEvent | null;
@@ -291,9 +299,9 @@ function FlagTimes() {
 
   return (
     <div className={style.metadataRow}>
-      <span className={title ? style.labelTitle : style.label}>{`${title || 'Flag'} `}</span>
+      <span className={title ? style.labelTitle : style.label}>{`${title || t('overview.flagFallback')} `}</span>
       <div className={style.labelledElement}>
-        <Tooltip text='Time to next flag planned start' render={<TbFlagPin className={style.icon} />} />
+        <Tooltip text={t('overview.timeToFlagPlannedStart')} render={<TbFlagPin className={style.icon} />} />
         <span
           data-testid='flag-plannedStart'
           className={cx([
@@ -306,7 +314,7 @@ function FlagTimes() {
         </span>
       </div>
       <div className={style.labelledElement}>
-        <Tooltip text='Time to next flag expected start' render={<TbFlagStar className={style.icon} />} />
+        <Tooltip text={t('overview.timeToFlagExpectedStart')} render={<TbFlagStar className={style.icon} />} />
         <span
           data-testid='flag-expectedStart'
           className={cx([
@@ -323,12 +331,19 @@ function FlagTimes() {
 }
 
 export function ProgressOverview() {
+  const { t } = useTranslation();
   const { numEvents, selectedEventIndex } = useProgressOverview();
 
   const current = selectedEventIndex !== null ? selectedEventIndex + 1 : enDash;
-  const progressText = numEvents ? `${current} of ${numEvents || enDash}` : enDash;
+  const progressText = numEvents ? t('overview.progressValue', { current, total: numEvents || enDash }) : enDash;
 
-  return <TimeColumn label='Progress' value={progressText} state={selectedEventIndex === null ? 'muted' : 'active'} />;
+  return (
+    <TimeColumn
+      label={t('overview.progress')}
+      value={progressText}
+      state={selectedEventIndex === null ? 'muted' : 'active'}
+    />
+  );
 }
 
 export function OffsetOverview() {
@@ -342,12 +357,13 @@ export function OffsetOverview() {
 }
 
 export function ClockOverview({ shouldFormat, className }: OverviewTimeElementsProps & { className?: string }) {
+  const { t } = useTranslation();
   const clock = useAutoTickingClock();
   const formattedClock = shouldFormat ? formatTime(clock) : millisToString(clock);
 
   return (
     <WrappedInTimeColumn
-      label='Time now'
+      label={t('overview.timeNow')}
       className={className}
       render={(clockClasses) => <SuperscriptPeriod className={clockClasses} time={formattedClock} />}
     />
@@ -355,10 +371,11 @@ export function ClockOverview({ shouldFormat, className }: OverviewTimeElementsP
 }
 
 export function TimerOverview({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const timer = useTimer();
 
   const isWaiting = timer.phase === TimerPhase.Pending;
-  const title = isWaiting ? 'Count to start' : 'Running timer';
+  const title = isWaiting ? t('overview.countToStart') : t('overview.runningTimer');
   const display = millisToString(isWaiting ? timer.secondaryTimer : timer.current, { fallback: timerPlaceholder });
 
   function getTimerState(): 'waiting' | 'muted' | 'active' {
@@ -371,6 +388,7 @@ export function TimerOverview({ className }: { className?: string }) {
 }
 
 export function PlanningStats() {
+  const { t } = useTranslation();
   const { numEvents } = useProgressOverview();
   const { plannedEnd, plannedStart } = useStartTimesOverview();
 
@@ -379,8 +397,8 @@ export function PlanningStats() {
 
   return (
     <>
-      <TimeColumn label='Total duration' value={formattedDuration} />
-      <TimeColumn label='Events' value={String(numEvents)} />
+      <TimeColumn label={t('overview.totalDuration')} value={formattedDuration} />
+      <TimeColumn label={t('overview.events')} value={String(numEvents)} />
     </>
   );
 }

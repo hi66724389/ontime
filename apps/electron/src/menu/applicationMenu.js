@@ -58,14 +58,14 @@ function makeMacMenu(askToQuit) {
   return {
     label: 'Ontime',
     submenu: [
-      { role: 'about', label: 'About Ontime' },
+      { role: 'about', label: '關於 Ontime' },
       { type: 'separator' },
-      { role: 'hide', label: 'Hide Ontime' },
-      { role: 'hideOthers' },
-      { role: 'unhide' },
+      { role: 'hide', label: '隱藏 Ontime' },
+      { role: 'hideOthers', label: '隱藏其他' },
+      { role: 'unhide', label: '顯示全部' },
       { type: 'separator' },
       {
-        label: 'Quit',
+        label: '結束',
         click: askToQuit,
         accelerator: 'Cmd+Q',
       },
@@ -79,12 +79,12 @@ function makeMacMenu(askToQuit) {
  */
 function makeEditMenu() {
   return {
-    label: 'Edit',
+    label: '編輯',
     submenu: [
-      { label: 'Cut', accelerator: 'CmdOrCtrl+X', role: 'cut' },
-      { label: 'Copy', accelerator: 'CmdOrCtrl+C', role: 'copy' },
-      { label: 'Paste', accelerator: 'CmdOrCtrl+V', role: 'paste' },
-      { label: 'Select All', accelerator: 'CmdOrCtrl+A', role: 'selectAll' },
+      { label: '剪下', accelerator: 'CmdOrCtrl+X', role: 'cut' },
+      { label: '複製', accelerator: 'CmdOrCtrl+C', role: 'copy' },
+      { label: '貼上', accelerator: 'CmdOrCtrl+V', role: 'paste' },
+      { label: '全選', accelerator: 'CmdOrCtrl+A', role: 'selectAll' },
     ],
   };
 }
@@ -107,45 +107,45 @@ function makeFileMenu(askToQuit, serverUrl, redirectWindow, showDialog, download
   };
 
   return {
-    label: 'File',
+    label: '檔案',
     submenu: [
       {
-        label: 'New project...',
+        label: '新增專案...',
         click: () => redirectWindow('/editor?settings=project__create'),
       },
       {
-        label: 'Load...',
+        label: '載入專案...',
         click: () => showDialog('welcome'),
       },
       {
-        label: 'Quick start...',
+        label: '快速建立...',
         click: () => redirectWindow('/editor?settings=project__create'),
       },
       {
-        label: 'Edit project data...',
+        label: '編輯專案資訊...',
         click: () => redirectWindow('/editor?settings=settings__data'),
       },
       {
-        label: 'Manage projects',
+        label: '管理專案',
         click: () => redirectWindow('/editor?settings=project__list'),
       },
       {
-        label: 'Download project',
+        label: '下載專案',
         click: downloadProject,
       },
       { type: 'separator' },
       {
-        label: 'Open directory',
+        label: '開啟資料夾',
         submenu: [
-          makeItemOpenInDesktop('Projects', projectsPath),
-          makeItemOpenInDesktop('Corrupted projects', corruptProjectsPath),
-          makeItemOpenInDesktop('Crash logs', crashLogPath),
-          makeItemOpenInDesktop('CSS override', stylesPath),
-          makeItemOpenInDesktop('External', externalPath),
+          makeItemOpenInDesktop('專案資料夾', projectsPath),
+          makeItemOpenInDesktop('損毀專案檔案', corruptProjectsPath),
+          makeItemOpenInDesktop('當機紀錄', crashLogPath),
+          makeItemOpenInDesktop('CSS 覆寫', stylesPath),
+          makeItemOpenInDesktop('外部自訂檢視', externalPath),
         ],
       },
       { type: 'separator' },
-      isMac ? { role: 'close' } : { label: 'Quit', click: askToQuit, accelerator: 'Alt+F4' },
+      isMac ? { role: 'close', label: '關閉視窗' } : { label: '結束', click: askToQuit, accelerator: 'Alt+F4' },
     ],
   };
 }
@@ -157,30 +157,30 @@ function makeFileMenu(askToQuit, serverUrl, redirectWindow, showDialog, download
  */
 function makeViewMenu(clientUrl) {
   return {
-    label: 'Views',
+    label: '檢視',
     submenu: [
-      makeItemOpenInBrowser('Editor', `${clientUrl}/editor`),
-      makeItemOpenInBrowser('Cuesheet', `${clientUrl}/cuesheet`),
-      makeItemOpenInBrowser('Operator', `${clientUrl}/op`),
-      makeItemOpenInBrowser('Teleprompter', `${clientUrl}/teleprompter`),
+      makeItemOpenInBrowser('編輯器', `${clientUrl}/editor`),
+      makeItemOpenInBrowser('Cue 表', `${clientUrl}/cuesheet`),
+      makeItemOpenInBrowser('控台檢視', `${clientUrl}/op`),
+      makeItemOpenInBrowser('提詞機', `${clientUrl}/teleprompter`),
       { type: 'separator' },
-      makeItemOpenInBrowser('Timer', `${clientUrl}/timer`),
-      makeItemOpenInBrowser('Backstage', `${clientUrl}/backstage`),
-      makeItemOpenInBrowser('Timeline', `${clientUrl}/timeline`),
-      makeItemOpenInBrowser('Studio Clock', `${clientUrl}/studio`),
-      makeItemOpenInBrowser('Countdown', `${clientUrl}/countdown`),
-      makeItemOpenInBrowser('Project info', `${clientUrl}/info`),
+      makeItemOpenInBrowser('計時器', `${clientUrl}/timer`),
+      makeItemOpenInBrowser('後台檢視', `${clientUrl}/backstage`),
+      makeItemOpenInBrowser('時間軸', `${clientUrl}/timeline`),
+      makeItemOpenInBrowser('演播室時鐘', `${clientUrl}/studio`),
+      makeItemOpenInBrowser('倒數計時', `${clientUrl}/countdown`),
+      makeItemOpenInBrowser('專案資訊', `${clientUrl}/info`),
       { type: 'separator' },
-      { role: 'forceReload' },
+      { role: 'forceReload', label: '強制重新載入' },
       { type: 'separator' },
-      { role: 'resetZoom' },
+      { role: 'resetZoom', label: '重設縮放' },
       // NOTE: I still contend this zoomin mess is an electron bug
-      { role: 'zoomIn', accelerator: 'CmdOrCtrl+Plus' },
+      { role: 'zoomIn', label: '放大', accelerator: 'CmdOrCtrl+Plus' },
       { role: 'zoomIn', accelerator: 'CmdOrCtrl+=', visible: false },
       { role: 'zoomIn', accelerator: 'CmdOrCtrl+numadd', visible: false },
-      { role: 'zoomOut' },
+      { role: 'zoomOut', label: '縮小' },
       { type: 'separator' },
-      { role: 'togglefullscreen' },
+      { role: 'togglefullscreen', label: '切換全螢幕' },
     ],
   };
 }
@@ -192,123 +192,123 @@ function makeViewMenu(clientUrl) {
  */
 function makeSettingsMenu(redirectWindow) {
   return {
-    label: 'Settings',
+    label: '設定',
     submenu: [
       {
-        label: 'Open Settings',
+        label: '開啟設定',
         accelerator: 'CommandOrControl+,',
         click: () => redirectWindow('/editor?settings=settings'),
       },
       {
-        label: 'App Settings',
+        label: '應用程式設定',
         submenu: [
           {
-            label: 'Project data',
+            label: '專案資訊',
             click: () => redirectWindow('/editor?settings=settings__data'),
           },
           {
-            label: 'General settings',
+            label: '一般設定',
             click: () => redirectWindow('/editor?settings=settings__general'),
           },
           {
-            label: 'View settings',
+            label: '檢視頁面設定',
             click: () => redirectWindow('/editor?settings=settings__view'),
           },
           {
-            label: 'Custom views',
+            label: '自訂檢視頁面',
             click: () => redirectWindow('/editor?settings=settings__custom-views'),
           },
           {
-            label: 'MCP Server',
+            label: 'MCP 伺服器',
             click: () => redirectWindow('/editor?settings=settings__mcp'),
           },
           {
-            label: 'Server port',
+            label: '伺服器連接埠',
             click: () => redirectWindow('/editor?settings=settings__port'),
           },
         ],
       },
       {
-        label: 'Project',
+        label: '專案管理',
         submenu: [
           {
-            label: 'Create...',
+            label: '建立專案...',
             click: () => redirectWindow('/editor?settings=project__create'),
           },
           {
-            label: 'Manage projects',
+            label: '管理專案',
             click: () => redirectWindow('/editor?settings=project__list'),
           },
         ],
       },
       {
-        label: 'Project settings',
+        label: '節目表設定',
         submenu: [
           {
-            label: 'Rundown defaults',
+            label: '節目表預設值',
             click: () => redirectWindow('/editor?settings=manage__defaults'),
           },
           {
-            label: 'Custom fields',
+            label: '自訂欄位',
             click: () => redirectWindow('/editor?settings=manage__custom'),
           },
           {
-            label: 'Manage rundowns',
+            label: '管理節目表',
             click: () => redirectWindow('/editor?settings=manage__rundowns'),
           },
           {
-            label: 'Import spreadsheet',
+            label: '匯入試算表',
             click: () => redirectWindow('/editor?settings=manage__sheets'),
           },
           {
-            label: 'Sync with Google Sheet',
+            label: '與 Google 試算表同步',
             click: () => redirectWindow('/editor?settings=manage__sheets'),
           },
         ],
       },
       {
-        label: 'Automation',
+        label: '自動化控制',
         submenu: [
           {
-            label: 'Automation settings',
+            label: '自動化設定',
             click: () => redirectWindow('/editor?settings=automation__settings'),
           },
           {
-            label: 'Manage automations',
+            label: '管理自動化規則',
             click: () => redirectWindow('/editor?settings=automation__automations'),
           },
           {
-            label: 'Manage triggers',
+            label: '管理觸發器',
             click: () => redirectWindow('/editor?settings=automation__triggers'),
           },
         ],
       },
       {
-        label: 'Sharing and reporting',
+        label: '分享與報表',
         submenu: [
           {
-            label: 'URL presets',
+            label: '網址預設集',
             click: () => redirectWindow('/editor?settings=sharing__presets'),
           },
           {
-            label: 'Share link',
+            label: '分享連結',
             click: () => redirectWindow('/editor?settings=sharing__link'),
           },
           {
-            label: 'Runtime report',
+            label: '執行紀錄報表',
             click: () => redirectWindow('/editor?settings=sharing__report'),
           },
         ],
       },
       {
-        label: 'Network',
+        label: '網路與連線',
         submenu: [
           {
-            label: 'Event log',
+            label: '事件紀錄',
             click: () => redirectWindow('/editor?settings=network__log'),
           },
           {
-            label: 'Manage clients',
+            label: '管理用戶端',
             click: () => redirectWindow('/editor?settings=network__clients'),
           },
         ],
@@ -328,20 +328,21 @@ function makeSettingsMenu(redirectWindow) {
 function makeHelpMenu(redirectWindow, download, availableUpdate, checkForUpdates) {
   return {
     role: 'help',
+    label: '說明',
     submenu: [
       {
         label: `Ontime ${releaseTag}`,
         click: () => redirectWindow('/editor?settings=about'),
       },
       availableUpdate
-        ? { label: `Download Ontime ${availableUpdate.version}`, click: () => download(availableUpdate.url) }
-        : { label: 'Check for updates', click: checkForUpdates },
+        ? { label: `下載 Ontime ${availableUpdate.version}`, click: () => download(availableUpdate.url) }
+        : { label: '檢查更新', click: checkForUpdates },
       {
         type: 'separator',
       },
-      makeItemOpenInBrowser('See on github', linkToGitHub),
-      makeItemOpenInBrowser('Online documentation', linkToDocs),
-      makeItemOpenInBrowser('Join us on Discord', linkToDiscord),
+      makeItemOpenInBrowser('前往 GitHub', linkToGitHub),
+      makeItemOpenInBrowser('線上說明文件', linkToDocs),
+      makeItemOpenInBrowser('加入 Discord 社群', linkToDiscord),
     ],
   };
 }

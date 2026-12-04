@@ -2,6 +2,7 @@ import { Settings } from 'ontime-types';
 import { regex } from 'ontime-utils';
 import { PropsWithChildren, useState } from 'react';
 import { UseFormRegister } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { IoEyeOutline } from 'react-icons/io5';
 
 import IconButton from '../../../../../common/components/buttons/IconButton';
@@ -16,6 +17,7 @@ interface GeneralPinInputProps {
 }
 
 export default function GeneralPinInput({ register, formName, disabled }: PropsWithChildren<GeneralPinInputProps>) {
+  const { t } = useTranslation();
   const [isVisible, setVisible] = useState(false);
 
   return (
@@ -26,7 +28,7 @@ export default function GeneralPinInput({ register, formName, disabled }: PropsW
         {...register(formName, {
           pattern: {
             value: regex.isAlphanumericOrEmpty,
-            message: 'Only alphanumeric characters are allowed',
+            message: t('generalPinInput.alphanumericOnly'),
           },
         })}
         placeholder='-'
@@ -36,7 +38,7 @@ export default function GeneralPinInput({ register, formName, disabled }: PropsW
         onMouseDown={() => setVisible(true)}
         onMouseUp={() => setVisible(false)}
         variant='ghosted'
-        aria-label='Show pin code'
+        aria-label={t('generalPinInput.showPinAria')}
       >
         <IoEyeOutline />
       </IconButton>

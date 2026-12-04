@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { IoLockClosedOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router';
 
@@ -5,6 +6,7 @@ import { useIsSmallDevice } from '../../../hooks/useIsSmallDevice';
 import NavigationMenuItem from '../navigation-menu-item/NavigationMenuItem';
 
 export default function EditorNavigation() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const isSmallDevice = useIsSmallDevice();
 
@@ -12,7 +14,7 @@ export default function EditorNavigation() {
     return (
       <NavigationMenuItem active={location.pathname === '/editor'} onClick={() => navigate('/editor')}>
         <IoLockClosedOutline />
-        Editor
+        {t('views.editor')}
       </NavigationMenuItem>
     );
   }
@@ -21,17 +23,17 @@ export default function EditorNavigation() {
     <>
       <NavigationMenuItem active={location.pathname === '/timercontrol'} onClick={() => navigate('/timercontrol')}>
         <IoLockClosedOutline />
-        Timer Controls
+        {t('nav.timerControls')}
       </NavigationMenuItem>
 
       <NavigationMenuItem active={location.pathname === '/messagecontrol'} onClick={() => navigate('/messagecontrol')}>
         <IoLockClosedOutline />
-        Message Controls
+        {t('nav.messageControls')}
       </NavigationMenuItem>
 
       <NavigationMenuItem active={location.pathname === '/rundown'} onClick={() => navigate('/rundown')}>
         <IoLockClosedOutline />
-        Rundown
+        {t('nav.rundown')}
       </NavigationMenuItem>
     </>
   );

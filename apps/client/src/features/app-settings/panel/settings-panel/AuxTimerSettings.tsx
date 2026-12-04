@@ -2,6 +2,7 @@ import { Settings } from 'ontime-types';
 import { auxTimerNameMaxLength } from 'ontime-utils';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { maybeAxiosError } from '../../../../common/api/utils';
 import Button from '../../../../common/components/buttons/Button';
@@ -12,6 +13,7 @@ import { preventEscape } from '../../../../common/utils/keyEvent';
 import * as Panel from '../../panel-utils/PanelUtils';
 
 export default function AuxTimerSettings() {
+  const { t } = useTranslation();
   const { data, status } = useSettings();
   const { updateSettings } = useUpdateSettings();
   const {
@@ -57,33 +59,45 @@ export default function AuxTimerSettings() {
     >
       <Panel.Card>
         <Panel.SubHeader>
-          Aux timers
+          {t('auxTimerSettings.title')}
           <Panel.InlineElements>
             <Button disabled={!isDirty || isSubmitting} variant='ghosted' onClick={onReset}>
-              Revert to saved
+              {t('common.revertToSaved')}
             </Button>
             <Button type='submit' loading={isSubmitting} disabled={!isDirty} variant='primary'>
-              Save
+              {t('common.save')}
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
         <Panel.Divider />
         <Panel.Section>
-          <Info>Give the aux timers custom names. Names are shown across the editor controls and views.</Info>
+          <Info>{t('auxTimerSettings.info')}</Info>
           <Panel.Loader isLoading={isLoading} />
           <Panel.Error>{errors.root?.message}</Panel.Error>
           <Panel.ListGroup>
             <Panel.ListItem>
-              <Panel.Field title='Aux timer 1' description='Custom name for aux timer 1' />
-              <Input maxLength={auxTimerNameMaxLength} placeholder='Aux 1' {...register('auxTimerNames.0')} />
+              <Panel.Field title={t('auxTimerSettings.auxTimer1')} description={t('auxTimerSettings.auxTimer1Desc')} />
+              <Input
+                maxLength={auxTimerNameMaxLength}
+                placeholder={t('auxTimerSettings.auxTimer1Placeholder')}
+                {...register('auxTimerNames.0')}
+              />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Aux timer 2' description='Custom name for aux timer 2' />
-              <Input maxLength={auxTimerNameMaxLength} placeholder='Aux 2' {...register('auxTimerNames.1')} />
+              <Panel.Field title={t('auxTimerSettings.auxTimer2')} description={t('auxTimerSettings.auxTimer2Desc')} />
+              <Input
+                maxLength={auxTimerNameMaxLength}
+                placeholder={t('auxTimerSettings.auxTimer2Placeholder')}
+                {...register('auxTimerNames.1')}
+              />
             </Panel.ListItem>
             <Panel.ListItem>
-              <Panel.Field title='Aux timer 3' description='Custom name for aux timer 3' />
-              <Input maxLength={auxTimerNameMaxLength} placeholder='Aux 3' {...register('auxTimerNames.2')} />
+              <Panel.Field title={t('auxTimerSettings.auxTimer3')} description={t('auxTimerSettings.auxTimer3Desc')} />
+              <Input
+                maxLength={auxTimerNameMaxLength}
+                placeholder={t('auxTimerSettings.auxTimer3Placeholder')}
+                {...register('auxTimerNames.2')}
+              />
             </Panel.ListItem>
           </Panel.ListGroup>
         </Panel.Section>

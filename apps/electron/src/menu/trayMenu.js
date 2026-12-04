@@ -9,11 +9,11 @@ const { Menu } = require('electron');
 function getTrayMenu(showApp, askToQuit) {
   return Menu.buildFromTemplate([
     {
-      label: 'Show App',
+      label: '顯示 Ontime',
       click: showApp,
     },
     {
-      label: 'Shutdown',
+      label: '關閉程式',
       click: askToQuit,
     },
   ]);

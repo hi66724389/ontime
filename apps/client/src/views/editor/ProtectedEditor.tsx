@@ -1,5 +1,6 @@
 import { useDisclosure, useHotkeys } from '@mantine/hooks';
 import { useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoApps, IoClose, IoSettingsOutline } from 'react-icons/io5';
 
 import IconButton from '../../common/components/buttons/IconButton';
@@ -17,10 +18,11 @@ import WelcomePlacement from './welcome/WelcomePlacement';
 import styles from './ProtectedEditor.module.scss';
 
 export default function ProtectedEditor() {
+  const { t } = useTranslation();
   const { isOpen: isSettingsOpen, setLocation, close } = useAppSettingsNavigation();
   const [isOpen, handler] = useDisclosure();
 
-  useWindowTitle('Editor');
+  useWindowTitle(t('views.editor'));
 
   // we need to register the listener to change the editor location
   useElectronListener();
@@ -51,10 +53,20 @@ export default function ProtectedEditor() {
         <NavigationMenu isOpen={isOpen} onClose={handler.close} />
         {isSettingsOpen ? <AppSettings /> : <Editor />}
         <EditorOverview>
-          <IconButton aria-label='Toggle navigation' variant='subtle-white' size='xlarge' onClick={handler.open}>
+          <IconButton
+            aria-label={t('nav.toggleNavigation')}
+            variant='subtle-white'
+            size='xlarge'
+            onClick={handler.open}
+          >
             <IoApps />
           </IconButton>
-          <IconButton aria-label='Toggle settings' variant='subtle-white' size='xlarge' onClick={toggleSettings}>
+          <IconButton
+            aria-label={t('nav.toggleSettings')}
+            variant='subtle-white'
+            size='xlarge'
+            onClick={toggleSettings}
+          >
             {isSettingsOpen ? <IoClose /> : <IoSettingsOutline />}
           </IconButton>
           <EditorLayoutOptions />

@@ -1,5 +1,6 @@
 import { TranslationObject, langEn } from 'ontime-types';
 import { PropsWithChildren, createContext, useCallback, useContext } from 'react';
+import { useTranslation as useI18nTranslation } from 'react-i18next';
 
 import { postUserTranslation } from '../common/api/assets';
 import { useCustomTranslation } from '../common/hooks-query/useCustomTranslation';
@@ -9,6 +10,7 @@ import { langEs } from './languages/es';
 import { langFr } from './languages/fr';
 import { langIt } from './languages/it';
 import { langPt } from './languages/pt';
+import { langZhTw } from './languages/zh-TW';
 
 const translationsList = {
   en: langEn,
@@ -17,6 +19,7 @@ const translationsList = {
   it: langIt,
   de: langDe,
   pt: langPt,
+  'zh-TW': langZhTw,
 };
 
 export type TranslationKey = keyof typeof langEn;
@@ -36,9 +39,13 @@ const TranslationContext = createContext<TranslationContextValue>({
 export const TranslationProvider = ({ children }: PropsWithChildren) => {
   const { data } = useSettings();
   const { data: translationData } = useCustomTranslation();
+  const { i18n } = useI18nTranslation();
+
+  const defaultViewLang =
+    (!data?.language || data.language === 'en') && i18n.language === 'zh-TW' ? 'zh-TW' : data?.language || 'en';
 
   const getLocalizedString = useCallback(
-    (key: TranslationKey, lang = data?.language || 'en'): string => {
+    (key: TranslationKey, lang = defaultViewLang): string => {
       if (lang in translationsList) {
         if (key in translationsList[lang as keyof typeof translationsList]) {
           return translationsList[lang as keyof typeof translationsList][key];
@@ -48,7 +55,7 @@ export const TranslationProvider = ({ children }: PropsWithChildren) => {
       }
       return langEn[key];
     },
-    [data?.language, translationData],
+    [defaultViewLang, translationData],
   );
 
   const contextValue = {

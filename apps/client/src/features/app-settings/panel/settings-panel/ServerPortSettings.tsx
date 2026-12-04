@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { maybeAxiosError } from '../../../../common/api/utils';
 import Button from '../../../../common/components/buttons/Button';
@@ -16,6 +17,7 @@ interface ServerPortForm {
 }
 
 export default function ServerPortSettings() {
+  const { t } = useTranslation();
   const { data, status, isError, refetch, mutateAsync } = useServerPort();
   const {
     handleSubmit,
@@ -35,7 +37,7 @@ export default function ServerPortSettings() {
 
   const onSubmit = async (formData: ServerPortForm) => {
     if (formData.serverPort < 1024 || formData.serverPort > 65535) {
-      setError('serverPort', { message: 'Port must be within range 1024 - 65535' });
+      setError('serverPort', { message: t('validation.portRange') });
       return;
     }
     try {
@@ -51,14 +53,14 @@ export default function ServerPortSettings() {
     const result = await refetch();
 
     if (result.isError) {
-      setError('root', { message: 'Failed to load server port' });
+      setError('root', { message: t('serverPortSettings.loadError') });
       return;
     }
 
     reset({ serverPort: result.data?.port ?? data.port });
   };
 
-  const rootError = isError ? 'Failed to load server port' : errors.root?.message;
+  const rootError = isError ? t('serverPortSettings.loadError') : errors.root?.message;
 
   return (
     <Panel.Section
@@ -69,11 +71,11 @@ export default function ServerPortSettings() {
     >
       <Panel.Card>
         <Panel.SubHeader>
-          Server port
+          {t('serverPortSettings.title')}
           <Panel.InlineElements>
-            <Tag>Ontime server</Tag>
+            <Tag>{t('serverPortSettings.tag')}</Tag>
             <Button disabled={!isDirty || isSubmitting} variant='ghosted' onClick={onReset}>
-              Revert to saved
+              {t('common.revertToSaved')}
             </Button>
             <Button
               type='submit'
@@ -83,7 +85,7 @@ export default function ServerPortSettings() {
               disabled={!isDirty || !isValid || isSubmitting}
               variant='primary'
             >
-              Save
+              {t('common.save')}
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
@@ -91,14 +93,12 @@ export default function ServerPortSettings() {
         <Panel.Divider />
         <Panel.Section>
           <Panel.Loader isLoading={status === 'pending'} />
-          {data.pendingRestart && (
-            <Info type='warning'>A port change is pending and will happen on the next restart.</Info>
-          )}
+          {data.pendingRestart && <Info type='warning'>{t('serverPortSettings.pendingRestart')}</Info>}
           <Panel.ListGroup>
             <Panel.ListItem>
               <Panel.Field
-                title='Ontime server port'
-                description='Port ontime server listens in. Defaults to 4001 (needs app restart)'
+                title={t('serverPortSettings.portTitle')}
+                description={t('serverPortSettings.portDesc')}
                 error={errors.serverPort?.message}
               />
               <Input
@@ -107,12 +107,12 @@ export default function ServerPortSettings() {
                 maxLength={5}
                 style={{ width: '75px' }}
                 {...register('serverPort', {
-                  required: { value: true, message: 'Required field' },
-                  max: { value: 65535, message: 'Port must be within range 1024 - 65535' },
-                  min: { value: 1024, message: 'Port must be within range 1024 - 65535' },
+                  required: { value: true, message: t('validation.requiredField') },
+                  max: { value: 65535, message: t('validation.portRange') },
+                  min: { value: 1024, message: t('validation.portRange') },
                   pattern: {
                     value: isOnlyNumbers,
-                    message: 'Value should be numeric',
+                    message: t('validation.numericOnly'),
                   },
                 })}
               />

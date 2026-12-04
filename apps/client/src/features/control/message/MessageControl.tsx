@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { IoEye, IoEyeOffOutline } from 'react-icons/io5';
 
 import IconButton from '../../../common/components/buttons/IconButton';
@@ -20,18 +21,19 @@ export default function MessageControl() {
 }
 
 function TimerMessageInput() {
+  const { t } = useTranslation();
   const { text, visible } = useTimerMessageInput();
 
   return (
     <InputRow
-      label='Timer Message'
-      placeholder='Message shown fullscreen in stage timer'
+      label={t('control.timerMessage')}
+      placeholder={t('control.timerMessagePlaceholder')}
       text={text}
       visible={visible}
       changeHandler={(newValue) => setMessage.timerText(newValue)}
     >
       <IconButton
-        aria-label='Toggle timer message visibility'
+        aria-label={t('control.toggleTimerMessageAria')}
         onClick={() => setMessage.timerVisible(!visible)}
         variant={visible ? 'primary' : 'subtle'}
       >
@@ -42,6 +44,7 @@ function TimerMessageInput() {
 }
 
 function SecondaryInput() {
+  const { t } = useTranslation();
   const { text, visible } = useSecondaryMessageInput();
 
   const toggleSecondary = () => {
@@ -54,14 +57,14 @@ function SecondaryInput() {
 
   return (
     <InputRow
-      label='Secondary Message'
-      placeholder='Message shown as secondary text in stage timer'
+      label={t('control.secondaryMessage')}
+      placeholder={t('control.secondaryMessagePlaceholder')}
       text={text}
       visible={visible}
       changeHandler={(newValue) => setMessage.secondaryMessage(newValue)}
     >
       <IconButton
-        aria-label='Toggle secondary message visibility'
+        aria-label={t('control.toggleSecondaryMessageAria')}
         onClick={toggleSecondary}
         variant={visible ? 'primary' : 'subtle'}
       >

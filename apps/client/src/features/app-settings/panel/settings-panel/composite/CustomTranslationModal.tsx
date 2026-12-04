@@ -1,6 +1,7 @@
 import { TranslationObject, langEn } from 'ontime-types';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation as useI18n } from 'react-i18next';
 
 import { maybeAxiosError } from '../../../../../common/api/utils';
 import Button from '../../../../../common/components/buttons/Button';
@@ -18,6 +19,7 @@ interface CustomTranslationModalProps {
 }
 
 export default function CustomTranslationModal({ isOpen, onClose }: CustomTranslationModalProps) {
+  const { t } = useI18n();
   const { userTranslation, postUserTranslation } = useTranslation();
   const customTranslationFormValues = useMemo(() => toFormValues(userTranslation), [userTranslation]);
 
@@ -59,7 +61,7 @@ export default function CustomTranslationModal({ isOpen, onClose }: CustomTransl
 
   return (
     <Modal
-      title='Edit custom translations'
+      title={t('customTranslationModal.title')}
       isOpen={isOpen}
       onClose={onClose}
       showCloseButton
@@ -67,8 +69,8 @@ export default function CustomTranslationModal({ isOpen, onClose }: CustomTransl
       bodyElements={
         <Panel.Section as='form' onSubmit={handleSubmit(onSubmit)} id='custom-translations-form'>
           <Info>
-            Provide custom translations for the public views of Ontime. <br />
-            You will need to activate this in the settings by selecting &quot;Custom&quot; as the views language.
+            {t('customTranslationModal.infoLine1')} <br />
+            {t('customTranslationModal.infoLine2')}
           </Info>
           <Panel.ListGroup>
             {Object.entries(langEn).map(([key, value]) => (
@@ -77,7 +79,7 @@ export default function CustomTranslationModal({ isOpen, onClose }: CustomTransl
                 <Input
                   maxLength={150}
                   {...register(toFormKey(key), {
-                    required: 'This field is required',
+                    required: t('customTranslationModal.fieldRequired'),
                   })}
                   placeholder={value}
                 />
@@ -91,10 +93,10 @@ export default function CustomTranslationModal({ isOpen, onClose }: CustomTransl
           {errors?.root && <Panel.Error>{errors.root.message}</Panel.Error>}
           <Panel.InlineElements align='apart'>
             <Button variant='ghosted' onClick={resetToEnglish} disabled={isSubmitting}>
-              Reset to English
+              {t('customTranslationModal.resetToEnglish')}
             </Button>
             <Panel.InlineElements>
-              <Button onClick={onClose}>Cancel</Button>
+              <Button onClick={onClose}>{t('common.cancel')}</Button>
               <Button
                 variant='primary'
                 type='submit'
@@ -102,7 +104,7 @@ export default function CustomTranslationModal({ isOpen, onClose }: CustomTransl
                 disabled={isSubmitting || !isDirty || !isValid}
                 loading={isSubmitting}
               >
-                Save changes
+                {t('customTranslationModal.saveChanges')}
               </Button>
             </Panel.InlineElements>
           </Panel.InlineElements>

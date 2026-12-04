@@ -2,6 +2,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { Settings } from 'ontime-types';
 import { lazy, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { maybeAxiosError } from '../../../../common/api/utils';
 import Button from '../../../../common/components/buttons/Button';
@@ -9,12 +10,14 @@ import Info from '../../../../common/components/info/Info';
 import Select from '../../../../common/components/select/Select';
 import useSettings, { useUpdateSettings } from '../../../../common/hooks-query/useSettings';
 import { preventEscape } from '../../../../common/utils/keyEvent';
+import { AppLanguage, isSupportedLanguage, setAppLanguage } from '../../../../i18n';
 import * as Panel from '../../panel-utils/PanelUtils';
 import GeneralPinInput from './composite/GeneralPinInput';
 
 const TranslationModal = lazy(() => import('./composite/CustomTranslationModal'));
 
 export default function GeneralSettings() {
+  const { t, i18n } = useTranslation();
   const { data, status } = useSettings();
   const { updateSettings } = useUpdateSettings();
   const {
@@ -59,6 +62,7 @@ export default function GeneralSettings() {
   };
 
   const isLoading = status === 'pending';
+  const currentUiLang: AppLanguage = isSupportedLanguage(i18n.language) ? i18n.language : 'zh-TW';
 
   return (
     <>
@@ -71,10 +75,10 @@ export default function GeneralSettings() {
       >
         <Panel.Card>
           <Panel.SubHeader>
-            General settings
+            {t('generalSettings.title')}
             <Panel.InlineElements>
               <Button disabled={!isDirty || isSubmitting} variant='ghosted' onClick={onReset}>
-                Revert to saved
+                {t('common.revertToSaved')}
               </Button>
               <Button
                 type='submit'
@@ -84,36 +88,53 @@ export default function GeneralSettings() {
                 disabled={disableSubmit}
                 variant='primary'
               >
-                Save
+                {t('common.save')}
               </Button>
             </Panel.InlineElements>
           </Panel.SubHeader>
           {errors.root && <Panel.Error>{errors.root.message}</Panel.Error>}
           <Panel.Divider />
           <Panel.Section>
-            <Info>Changes to the views language does not affect the editor view</Info>
+            <Info>{t('generalSettings.info')}</Info>
             <Panel.Loader isLoading={isLoading} />
             <Panel.ListGroup>
               <Panel.ListItem>
+                <Panel.Field title={t('language.label')} description={t('language.description')} />
+                <Select
+                  aria-label={t('language.switchAriaLabel')}
+                  value={currentUiLang}
+                  onValueChange={(value: string | null) => {
+                    if (isSupportedLanguage(value)) {
+                      void setAppLanguage(value);
+                    }
+                  }}
+                  defaultValue='zh-TW'
+                  options={[
+                    { value: 'zh-TW', label: t('language.zhTW') },
+                    { value: 'en', label: t('language.en') },
+                  ]}
+                />
+              </Panel.ListItem>
+              <Panel.ListItem>
                 <Panel.Field
-                  title='Editor pin code'
-                  description='Protect the editor view with a pin code'
+                  title={t('generalSettings.editorPin')}
+                  description={t('generalSettings.editorPinDesc')}
                   error={errors.editorKey?.message}
                 />
                 <GeneralPinInput register={register} formName='editorKey' disabled={disableInputs} />
               </Panel.ListItem>
               <Panel.ListItem>
                 <Panel.Field
-                  title='Operator pin code'
-                  description='Protect the operator and cuesheet views with a pin code'
+                  title={t('generalSettings.operatorPin')}
+                  description={t('generalSettings.operatorPinDesc')}
                   error={errors.operatorKey?.message}
                 />
                 <GeneralPinInput register={register} formName='operatorKey' disabled={disableInputs} />
               </Panel.ListItem>
               <Panel.ListItem>
                 <Panel.Field
-                  title='Time format'
-                  description='Default time format to show in views 12 / 24 hours'
+                  title={t('generalSettings.timeFormat')}
+                  description={t('generalSettings.timeFormatDesc')}
                   error={errors.timeFormat?.message}
                 />
                 <Select
@@ -124,15 +145,15 @@ export default function GeneralSettings() {
                   }}
                   defaultValue='24'
                   options={[
-                    { value: '12', label: '12 hours 11:00:10 PM' },
-                    { value: '24', label: '24 hours 23:00:10' },
+                    { value: '12', label: t('generalSettings.timeFormat12') },
+                    { value: '24', label: t('generalSettings.timeFormat24') },
                   ]}
                 />
               </Panel.ListItem>
               <Panel.ListItem>
                 <Panel.Field
-                  title='Views language'
-                  description='Language to be displayed in views'
+                  title={t('generalSettings.viewsLanguage')}
+                  description={t('generalSettings.viewsLanguageDesc')}
                   error={errors.language?.message}
                 />
                 <Select
@@ -144,16 +165,17 @@ export default function GeneralSettings() {
                   disabled={disableInputs}
                   defaultValue='en'
                   options={[
-                    { value: 'en', label: 'English' },
-                    { value: 'fr', label: 'French' },
-                    { value: 'de', label: 'German' },
-                    { value: 'it', label: 'Italian' },
-                    { value: 'pt', label: 'Portuguese' },
-                    { value: 'es', label: 'Spanish' },
-                    { value: 'custom', label: 'Custom' },
+                    { value: 'zh-TW', label: t('generalSettings.langZhTW') },
+                    { value: 'en', label: t('generalSettings.langEn') },
+                    { value: 'fr', label: t('generalSettings.langFr') },
+                    { value: 'de', label: t('generalSettings.langDe') },
+                    { value: 'it', label: t('generalSettings.langIt') },
+                    { value: 'pt', label: t('generalSettings.langPt') },
+                    { value: 'es', label: t('generalSettings.langEs') },
+                    { value: 'custom', label: t('generalSettings.langCustom') },
                   ]}
                 />
-                <Button onClick={handler.open}>Edit custom translation</Button>
+                <Button onClick={handler.open}>{t('generalSettings.editCustomTranslation')}</Button>
               </Panel.ListItem>
             </Panel.ListGroup>
           </Panel.Section>

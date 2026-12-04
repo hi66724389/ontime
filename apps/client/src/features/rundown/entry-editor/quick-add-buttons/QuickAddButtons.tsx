@@ -1,6 +1,7 @@
 import { Toolbar } from '@base-ui/react/toolbar';
 import { MaybeString, SupportedEntry } from 'ontime-types';
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IoAdd } from 'react-icons/io5';
 
 import Button from '../../../../common/components/buttons/Button';
@@ -18,6 +19,7 @@ interface QuickAddButtonsProps {
 
 export default memo(QuickAddButtons);
 function QuickAddButtons({ previousEventId, nextEventId, parentGroup, backgroundColor }: QuickAddButtonsProps) {
+  const { t } = useTranslation();
   const { addEntry } = useEntryActionsContext();
   const appendOptions = previousEventId ? { after: previousEventId, lastEventId: previousEventId } : undefined;
   const prependOptions = nextEventId ? { before: nextEventId } : undefined;
@@ -63,23 +65,23 @@ function QuickAddButtons({ previousEventId, nextEventId, parentGroup, background
     >
       <Toolbar.Button render={<Button size='small' />} onClick={addEvent}>
         <IoAdd />
-        Event
+        {t('rundown.addEvent')}
       </Toolbar.Button>
 
       <Toolbar.Button render={<Button size='small' />} onClick={addDelay}>
         <IoAdd />
-        Delay
+        {t('rundown.addDelay')}
       </Toolbar.Button>
 
       <Toolbar.Button render={<Button size='small' />} onClick={addMilestone}>
         <IoAdd />
-        Milestone
+        {t('rundown.addMilestone')}
       </Toolbar.Button>
 
       {parentGroup === null && (
         <Toolbar.Button render={<Button size='small' />} onClick={addGroup}>
           <IoAdd />
-          Group
+          {t('rundown.addGroup')}
         </Toolbar.Button>
       )}
     </Toolbar.Root>

@@ -1,6 +1,7 @@
 import { type ProjectData } from 'ontime-types';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { IoAdd, IoDownloadOutline, IoTrash } from 'react-icons/io5';
 
 import { projectLogoPath } from '../../../../common/api/constants';
@@ -24,6 +25,7 @@ type PendingLogo = {
 };
 
 export default function ProjectData() {
+  const { t } = useTranslation();
   const { data, status } = useProjectData();
   const { updateProjectData } = useUpdateProjectData();
   const [pendingLogo, setPendingLogo] = useState<PendingLogo | null>(null);
@@ -153,10 +155,10 @@ export default function ProjectData() {
     <Panel.Section as='form' onSubmit={handleSubmit(onSubmit)} onKeyDown={(event) => preventEscape(event, onReset)}>
       <Panel.Card>
         <Panel.SubHeader>
-          Project data
+          {t('projectData.title')}
           <Panel.InlineElements>
             <Button onClick={onReset} disabled={isSubmitting || !isDirty}>
-              Revert to saved
+              {t('common.revertToSaved')}
             </Button>
             <Button
               variant='primary'
@@ -164,7 +166,7 @@ export default function ProjectData() {
               disabled={(!isDirty && !pendingLogo) || !isValid}
               loading={isSubmitting}
             >
-              Save
+              {t('common.save')}
             </Button>
           </Panel.InlineElements>
         </Panel.SubHeader>
@@ -172,17 +174,12 @@ export default function ProjectData() {
         <Panel.Section>
           <Panel.Loader isLoading={isLoading} />
           <label>
-            Project title
-            <Input
-              fluid
-              maxLength={50}
-              placeholder='Project title is shown in production views'
-              {...register('title')}
-            />
+            {t('projectData.projectTitle')}
+            <Input fluid maxLength={50} placeholder={t('projectData.projectTitlePlaceholder')} {...register('title')} />
           </label>
           <Panel.Section style={{ marginTop: 0 }}>
             <label>
-              Project logo
+              {t('projectData.projectLogo')}
               <input
                 type='file'
                 style={{ display: 'none' }}
@@ -201,7 +198,7 @@ export default function ProjectData() {
                     <div className={style.logoActions}>
                       <Button disabled={isSubmitting} onClick={handleClickUpload} type='button'>
                         <IoDownloadOutline />
-                        Replace logo
+                        {t('projectData.replaceLogo')}
                       </Button>
                       <Button
                         variant='subtle-destructive'
@@ -210,14 +207,14 @@ export default function ProjectData() {
                         type='button'
                       >
                         <IoTrash />
-                        Delete
+                        {t('common.delete')}
                       </Button>
                     </div>
                   </>
                 ) : (
                   <Button disabled={isSubmitting} onClick={handleClickUpload} type='button'>
                     <IoDownloadOutline />
-                    Upload logo
+                    {t('projectData.uploadLogo')}
                   </Button>
                 )}
                 {errors?.logo?.message && <Panel.Error>{errors.logo.message}</Panel.Error>}
@@ -226,28 +223,33 @@ export default function ProjectData() {
           </Panel.Section>
 
           <label>
-            Project description
-            <Input fluid maxLength={100} placeholder='Euro Love, Malmö 2024' {...register('description')} />
+            {t('projectData.projectDescription')}
+            <Input
+              fluid
+              maxLength={100}
+              placeholder={t('projectData.projectDescriptionPlaceholder')}
+              {...register('description')}
+            />
           </label>
           <label>
-            Project info
+            {t('projectData.projectInfo')}
             <Textarea
               fluid
               maxLength={150}
-              placeholder='Wi-Fi password: 1234'
+              placeholder={t('projectData.projectInfoPlaceholder')}
               resize='vertical'
               {...register('info')}
             />
           </label>
           <label>
-            Project QR code URL
+            {t('projectData.projectQrUrl')}
             <Input fluid placeholder={documentationUrl} {...register('url')} />
           </label>
           <Panel.Section style={{ marginTop: 0 }}>
             <Panel.ListItem>
-              <Panel.Field title='Custom data' description='' />
+              <Panel.Field title={t('projectData.customData')} description='' />
               <Button onClick={handleAddCustom}>
-                Add <IoAdd />
+                {t('common.add')} <IoAdd />
               </Button>
             </Panel.ListItem>
             {fields.length > 0 &&
@@ -262,43 +264,43 @@ export default function ProjectData() {
                   <div key={field.id} className={style.customDataItem}>
                     <div className={style.titleRow}>
                       <label className={style.title}>
-                        Title
+                        {t('projectData.customTitle')}
                         <Input
                           fluid
                           defaultValue={field.title}
-                          placeholder='Title of your custom data'
+                          placeholder={t('projectData.customTitlePlaceholder')}
                           {...register(`custom.${idx}.title`, {
-                            required: { value: true, message: 'Field cannot be empty' },
+                            required: { value: true, message: t('validation.cannotBeEmpty') },
                           })}
                         />
                       </label>
                       <Button variant='subtle-destructive' onClick={() => remove(idx)}>
                         <IoTrash />
-                        Delete
+                        {t('common.delete')}
                       </Button>
                     </div>
                     {rowErrors?.title?.message && <Panel.Error>{rowErrors.title.message}</Panel.Error>}
                     <label>
-                      Text
+                      {t('projectData.customText')}
                       <Textarea
                         fluid
                         rows={3}
                         resize='vertical'
                         defaultValue={field.value}
-                        placeholder='Text of your custom data'
+                        placeholder={t('projectData.customTextPlaceholder')}
                         {...register(`custom.${idx}.value`, {
-                          required: { value: true, message: 'Field cannot be empty' },
+                          required: { value: true, message: t('validation.cannotBeEmpty') },
                         })}
                       />
                       {rowErrors?.value?.message && <Panel.Error>{rowErrors.value.message}</Panel.Error>}
                     </label>
                     <label>
-                      Image URL (optional)
+                      {t('projectData.imageUrlOptional')}
                       <div className={style.customImage}>
                         <Input
                           fluid
                           defaultValue={field.url}
-                          placeholder='Paste image URL (optional)'
+                          placeholder={t('projectData.imageUrlPlaceholder')}
                           {...register(`custom.${idx}.url`)}
                         />
                         <div className={style.imageContainer}>

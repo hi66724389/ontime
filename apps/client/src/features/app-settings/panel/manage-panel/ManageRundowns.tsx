@@ -1,5 +1,6 @@
 import { useDisclosure } from '@mantine/hooks';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   IoAdd,
   IoDocumentOutline,
@@ -28,6 +29,7 @@ import { ManageRundownForm } from './ManageRundownForm';
 import style from './ManagePanel.module.scss';
 
 export default function ManageRundowns() {
+  const { t } = useTranslation();
   const { data } = useProjectRundowns();
   const { duplicate, remove, load, rename } = useMutateProjectRundowns();
   const [isOpenDelete, deleteHandlers] = useDisclosure();
@@ -58,7 +60,7 @@ export default function ManageRundowns() {
     try {
       await load(targetRundown);
     } catch (error) {
-      setActionError(`Failed to load rundown. ${maybeAxiosError(error)}`);
+      setActionError(t('manageRundowns.loadFailed', { error: maybeAxiosError(error) }));
     } finally {
       loadHandlers.close();
     }
@@ -72,7 +74,7 @@ export default function ManageRundowns() {
     try {
       await duplicate(id);
     } catch (error) {
-      setActionError(`Failed to duplicate rundown. ${maybeAxiosError(error)}`);
+      setActionError(t('manageRundowns.duplicateFailed', { error: maybeAxiosError(error) }));
     }
   };
 
@@ -81,7 +83,7 @@ export default function ManageRundowns() {
       await rename([id, newTitle]);
       setRenamingRundown(null);
     } catch (error) {
-      setActionError(`Failed to rename rundown. ${maybeAxiosError(error)}`);
+      setActionError(t('manageRundowns.renameFailed', { error: maybeAxiosError(error) }));
     }
   };
 
@@ -89,7 +91,7 @@ export default function ManageRundowns() {
     try {
       await remove(targetRundown);
     } catch (error) {
-      setActionError(`Failed to delete rundown. ${maybeAxiosError(error)}`);
+      setActionError(t('manageRundowns.deleteFailed', { error: maybeAxiosError(error) }));
     } finally {
       deleteHandlers.close();
     }
@@ -100,7 +102,7 @@ export default function ManageRundowns() {
     try {
       await downloadAsExcel(rundownId, title);
     } catch (error) {
-      setActionError(`Failed to export rundown. ${maybeAxiosError(error)}`);
+      setActionError(t('manageRundowns.exportFailed', { error: maybeAxiosError(error) }));
     }
   };
 
@@ -109,7 +111,7 @@ export default function ManageRundowns() {
     try {
       await downloadAllAsExcel();
     } catch (error) {
-      setActionError(`Failed to export rundowns. ${maybeAxiosError(error)}`);
+      setActionError(t('manageRundowns.exportAllFailed', { error: maybeAxiosError(error) }));
     }
   };
 
@@ -120,10 +122,10 @@ export default function ManageRundowns() {
       <Panel.Section>
         <Panel.Card>
           <Panel.SubHeader>
-            Manage rundowns
+            {t('manageRundowns.title')}
             <Panel.InlineElements>
               <Button onClick={handleDownloadAll}>
-                Export all .xlsx <IoDocumentOutline />
+                {t('manageRundowns.exportAllXlsx')} <IoDocumentOutline />
               </Button>
               <Button
                 onClick={() => {
@@ -131,7 +133,7 @@ export default function ManageRundowns() {
                   newHandlers.open();
                 }}
               >
-                New <IoAdd />
+                {t('manageRundowns.new')} <IoAdd />
               </Button>
             </Panel.InlineElements>
           </Panel.SubHeader>
@@ -142,8 +144,8 @@ export default function ManageRundowns() {
             <Panel.Table>
               <thead>
                 <tr>
-                  <th># Entries</th>
-                  <th style={{ width: '100%' }}>Title</th>
+                  <th>{t('manageRundowns.colEntries')}</th>
+                  <th style={{ width: '100%' }}>{t('manageRundowns.colTitle')}</th>
                   <th />
                 </tr>
               </thead>
@@ -170,7 +172,7 @@ export default function ManageRundowns() {
                     <tr key={id} className={cx([isLoaded && style.current])}>
                       <td>{numEntries}</td>
                       <td>
-                        {title} {isLoaded && <Tag variant='active'>Loaded</Tag>}
+                        {title} {isLoaded && <Tag variant='active'>{t('manageRundowns.loaded')}</Tag>}
                       </td>
                       <td>
                         <DropdownMenu
@@ -179,39 +181,39 @@ export default function ManageRundowns() {
                             {
                               type: 'item',
                               icon: IoPencilOutline,
-                              label: 'Rename',
+                              label: t('common.rename'),
                               onClick: () => openRename(id),
                             },
                             {
                               type: 'item',
                               icon: IoDownloadOutline,
-                              label: 'Load',
+                              label: t('manageRundowns.load'),
                               onClick: () => openLoad(id),
                               disabled: isLoaded,
                             },
                             {
                               type: 'item',
                               icon: IoDocumentOutline,
-                              label: 'Download .xlsx',
+                              label: t('manageRundowns.downloadXlsx'),
                               onClick: () => handleDownloadXlsx(id, title),
                             },
                             {
                               type: 'item',
                               icon: IoDuplicateOutline,
-                              label: 'Duplicate',
+                              label: t('common.duplicate'),
                               onClick: () => submitRundownDuplicate(id),
                             },
                             {
                               type: 'item',
                               icon: TbGhost3,
-                              label: 'Edit in cuesheet',
+                              label: t('manageRundowns.editInCuesheet'),
                               onClick: () => navigateToCuesheet(id),
                             },
                             { type: 'divider' },
                             {
                               type: 'destructive',
                               icon: IoTrash,
-                              label: 'Delete',
+                              label: t('common.delete'),
                               onClick: () => openDelete(id),
                               disabled: isLoaded,
                             },
@@ -231,21 +233,21 @@ export default function ManageRundowns() {
       <Dialog
         isOpen={isOpenDelete}
         onClose={deleteHandlers.close}
-        title='Delete rundown'
+        title={t('manageRundowns.deleteTitle')}
         showBackdrop
         showCloseButton
         bodyElements={
           <>
-            You will lose all data in your rundown. <br /> Are you sure?
+            {t('manageRundowns.deleteBody')} <br /> {t('manageRundowns.areYouSure')}
           </>
         }
         footerElements={
           <>
             <Button size='large' onClick={deleteHandlers.close}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant='destructive' size='large' onClick={submitRundownDelete}>
-              Delete rundown
+              {t('manageRundowns.deleteConfirm')}
             </Button>
           </>
         }
@@ -253,21 +255,21 @@ export default function ManageRundowns() {
       <Dialog
         isOpen={isOpenLoad}
         onClose={loadHandlers.close}
-        title='Load rundown'
+        title={t('manageRundowns.loadTitle')}
         showBackdrop
         showCloseButton
         bodyElements={
           <>
-            The current playback will be stopped. <br /> Are you sure?
+            {t('manageRundowns.loadBody')} <br /> {t('manageRundowns.areYouSure')}
           </>
         }
         footerElements={
           <>
             <Button size='large' onClick={loadHandlers.close}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant='primary' size='large' onClick={submitRundownLoad}>
-              Load rundown
+              {t('manageRundowns.loadConfirm')}
             </Button>
           </>
         }
